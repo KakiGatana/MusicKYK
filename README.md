@@ -30,7 +30,7 @@ reconnaître à l'oreille, on donne l'accord et sa position.
 
 Triades : majeur, mineur, diminué, augmenté. Septièmes : de dominante, majeure,
 mineur septième, demi-diminué, septième diminuée. Neuvièmes : de dominante, majeure,
-mineur (en position fondamentale). Autres : sus2, sus4, sixte (6), mineur sixte (m6).
+mineur (renversables jusqu'au 4e renversement, la neuvième à la basse). Autres : sus2, sus4, sixte (6), mineur sixte (m6).
 Quand deux lectures donnent exactement les mêmes notes avec la même basse
 (Do6 = Lam7 au 1er renversement, Do sus2 au 1er renversement = Sol sus4 au 2e),
 les deux réponses sont acceptées. Les notes sont orthographiées
@@ -48,6 +48,12 @@ c'est désactivable dans les réglages.
 L'appli s'installe comme une appli : sur iPhone, Safari → Partager → « Sur l'écran d'accueil » ;
 sur Android, Chrome → menu → « Ajouter à l'écran d'accueil ». Icônes dans `icons/`
 (source : `icons/icon-source.svg`).
+
+## Hébergement
+
+Site statique, sans build. Il fonctionne sur GitHub Pages et sur Cloudflare Pages
+(répertoire de sortie : racine du dépôt, aucune commande de build). Sur Cloudflare,
+le fichier `_headers` ajoute les en-têtes de sécurité (CSP, anti-iframe, HSTS…).
 
 ## En local
 

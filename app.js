@@ -88,8 +88,8 @@
   // accords ajoutés après coup : activés aussi pour ceux qui avaient déjà des réglages (par version)
   const NEW_CHORDS = { 2: ["sus2", "sus4", "6"], 3: ["m6", "9", "maj9", "m9"] };
   const CHV = 3;
-  // les neuvièmes ne se jouent ici qu'en position fondamentale
-  const invertible = ch => ch.group !== "ninth";
+  // tous les accords peuvent être renversés (les neuvièmes jusqu'au 4e renversement)
+  const invertible = () => true;
 
   // Positions : quelle note de l'accord est à la basse
   const INVS = [
@@ -97,6 +97,7 @@
     { id: "i1", name: "1er renversement",      short: "1er renversement", hint: "2e note à la basse (tierce, ou 2de / 4te des sus)" },
     { id: "i2", name: "2e renversement",       short: "2e renversement",  hint: "la quinte à la basse" },
     { id: "i3", name: "3e renversement",       short: "3e renversement",  hint: "4e note à la basse (7e, ou 6te)" },
+    { id: "i4", name: "4e renversement",       short: "4e renversement",  hint: "la neuvième à la basse" },
   ];
 
   // quelle note est à la basse, pour cet accord : « la tierce », « la quarte », « la sixte »…
@@ -608,14 +609,16 @@
       const inv = settings.inv && invertible(item) ? Math.floor(Math.random() * notes.length) : 0;
       // fondamentale : chaque note à son intervalle réel (la neuvième passe l'octave) ;
       // renversement : disposition serrée en partant de la basse
-      const voiced = notes.slice(inv).concat(notes.slice(0, inv));
-      if (inv === 0) voiced.forEach(n => { n.midi = BASE + root.pc + (n.semis || 0); });
-      else {
-        let prev = null;
-        voiced.forEach(n => {
-          n.midi = prev === null ? BASE + n.pc : prev.midi + (((n.pc - prev.pc) % 12 + 12) % 12 || 12);
-          prev = n;
-        });
+      let voiced;
+      if (inv === 0) {
+        voiced = notes.slice();
+        voiced.forEach(n => { n.midi = BASE + root.pc + (n.semis || 0); });
+      } else {
+        // la basse, puis les autres notes dans l'ordre, serrées dans l'octave au-dessus d'elle
+        const bassN = notes[inv];
+        const up = n => ((n.pc - bassN.pc) % 12 + 12) % 12;
+        voiced = [bassN, ...notes.filter(n => n !== bassN).sort((a, b) => up(a) - up(b))];
+        voiced.forEach(n => { n.midi = BASE + bassN.pc + up(n); });
       }
       const bass = voiced[0];
       const title = chordName(rootName, item) + (settings.inv ? `, ${INVS[inv].name}` : "");
@@ -723,8 +726,10 @@
     if (lab) k.querySelector(".kname").innerHTML = fmt(lab.label);
     else k.querySelector(".kname").textContent = settings.names ? (IS_BLACK[pc] ? "" : PC_LABEL[pc][0]) : (pc === 0 ? "Do" : "");
   }
+  const COLORS = ["root", "target", "wrong", "picked"];
   function mark(midi, cls, label) {
-    const mk = (marks.get(midi) || []).filter(x => x.cls !== cls);
+    // une seule couleur par touche (la dernière posée l'emporte)
+    const mk = (marks.get(midi) || []).filter(x => x.cls !== cls && !(COLORS.includes(cls) && COLORS.includes(x.cls)));
     mk.push({ cls, label });
     marks.set(midi, mk); paint(midi);
   }
