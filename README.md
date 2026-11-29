@@ -46,8 +46,8 @@ c'est désactivable dans les réglages.
 ## Écran d'accueil
 
 L'appli s'installe comme une appli : sur iPhone, Safari → Partager → « Sur l'écran d'accueil » ;
-sur Android, Chrome → menu → « Ajouter à l'écran d'accueil ». Icônes dans 
-(source : ).
+sur Android, Chrome → menu → « Ajouter à l'écran d'accueil ». Icônes dans `icons/`
+(source : `icons/icon-source.svg`).
 
 ## En local
 
