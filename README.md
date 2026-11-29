@@ -29,11 +29,25 @@ ou 3e renversement (septièmes). Pour construire, on commence par la basse ; pou
 reconnaître à l'oreille, on donne l'accord et sa position.
 
 Triades : majeur, mineur, diminué, augmenté. Septièmes : de dominante, majeure,
-mineur septième, demi-diminué, septième diminuée. Autres : sus2, sus4, sixte (6).
+mineur septième, demi-diminué, septième diminuée. Neuvièmes : de dominante, majeure,
+mineur (en position fondamentale). Autres : sus2, sus4, sixte (6), mineur sixte (m6).
 Quand deux lectures donnent exactement les mêmes notes avec la même basse
 (Do6 = Lam7 au 1er renversement, Do sus2 au 1er renversement = Sol sus4 au 2e),
 les deux réponses sont acceptées. Les notes sont orthographiées
 correctement (Si♭°7 = Si♭, Ré♭, Fa♭, La♭♭).
+
+## Clavier
+
+Le clavier montre environ une octave, en grand, et glisse tout seul pour cadrer les notes
+de la question. Une touche ne réagit qu'à un vrai tapotement (pas en faisant défiler la page).
+En « Trouver la note », on choisit puis on valide (ou on touche deux fois la même note) ;
+c'est désactivable dans les réglages.
+
+## Écran d'accueil
+
+L'appli s'installe comme une appli : sur iPhone, Safari → Partager → « Sur l'écran d'accueil » ;
+sur Android, Chrome → menu → « Ajouter à l'écran d'accueil ». Icônes dans 
+(source : ).
 
 ## En local
 
