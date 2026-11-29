@@ -380,18 +380,18 @@
 
     const { rootName } = current;
     if (settings.mode === "note") {
-      els.question.innerHTML = `La <span class="int">${current.ivName}</span> ${deOf(rootName)}<span class="nt">${fmt(rootName)}</span> ?`;
+      els.question.innerHTML = `La <span class="int">${current.ivName}</span> ${deOf(rootName)}<span class="nt">${fmt(rootName)}</span> ?`;
       ansEls.forEach(b => { b.disabled = false; b.classList.remove("correct", "incorrect"); });
       mark(current.rootMidi, "root", rootName);
       playNote(current.rootMidi, 0.02, 1.2);
     } else if (settings.mode === "name") {
-      els.question.innerHTML = `De <span class="nt">${fmt(rootName)}</span> à <span class="nt t">${fmt(target.name)}</span>${dir < 0 ? " en descendant" : ""}, quel intervalle ?`;
+      els.question.innerHTML = `De <span class="nt">${fmt(rootName)}</span> à <span class="nt t">${fmt(target.name)}</span>${dir < 0 ? " en descendant" : ""}, quel intervalle ?`;
       buildIntervalButtons(ivs);
       mark(current.rootMidi, "root", rootName);
       mark(current.targetMidi, "target", target.name);
       playInterval(current);
     } else {
-      els.question.innerHTML = `Quel intervalle entends-tu ?`;
+      els.question.innerHTML = `Quel intervalle entends-tu ?`;
       buildIntervalButtons(ivs);
       playIntervalSilently(current, 0.1);
     }
