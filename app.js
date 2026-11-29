@@ -44,24 +44,44 @@
 
   // Accords : intervalles comptés depuis la fondamentale
   const CHORDS = [
-    { id: "M",    name: "majeur",                 short: "Majeur",          sym: "",       steps: [IV["3M"], IV["5J"]], triad: true },
-    { id: "m",    name: "mineur",                 short: "Mineur",          sym: "m",      steps: [IV["3m"], IV["5J"]], triad: true },
-    { id: "dim",  name: "diminué",                short: "Diminué",         sym: "°",      steps: [IV["3m"], IV["5d"]], triad: true },
-    { id: "aug",  name: "augmenté",               short: "Augmenté",        sym: "+",      steps: [IV["3M"], IV["5A"]], triad: true },
+    { id: "M",    name: "majeur",                 short: "Majeur",          sym: "",       steps: [IV["3M"], IV["5J"]], group: "triad" },
+    { id: "m",    name: "mineur",                 short: "Mineur",          sym: "m",      steps: [IV["3m"], IV["5J"]], group: "triad" },
+    { id: "dim",  name: "diminué",                short: "Diminué",         sym: "°",      steps: [IV["3m"], IV["5d"]], group: "triad" },
+    { id: "aug",  name: "augmenté",               short: "Augmenté",        sym: "+",      steps: [IV["3M"], IV["5A"]], group: "triad" },
     { id: "7",    name: "septième de dominante",  short: "7 de dominante",  sym: "7",      steps: [IV["3M"], IV["5J"], IV["7m"]] },
     { id: "maj7", name: "septième majeure",       short: "7 majeure",       sym: "maj7",   steps: [IV["3M"], IV["5J"], IV["7M"]] },
     { id: "m7",   name: "mineur septième",        short: "Mineur 7",        sym: "m7",     steps: [IV["3m"], IV["5J"], IV["7m"]] },
     { id: "m7b5", name: "demi-diminué",           short: "Demi-diminué",    sym: "m7♭5",   steps: [IV["3m"], IV["5d"], IV["7m"]] },
     { id: "dim7", name: "septième diminuée",      short: "7 diminuée",      sym: "°7",     steps: [IV["3m"], IV["5d"], IV_7D] },
+    { id: "sus2", name: "sus2",                   short: "Sus2",            sym: "sus2",   steps: [IV["2M"], IV["5J"]], group: "other" },
+    { id: "sus4", name: "sus4",                   short: "Sus4",            sym: "sus4",   steps: [IV["4J"], IV["5J"]], group: "other" },
+    { id: "6",    name: "sixte",                  short: "Sixte (6)",       sym: "6",      steps: [IV["3M"], IV["5J"], IV["6M"]], group: "other" },
   ];
+  CHORDS.forEach(c => { if (!c.group) c.group = "seventh"; c.rel = [0, ...c.steps.map(st => st.semis)]; });
+  const NEW_CHORDS = ["sus2", "sus4", "6"]; // ajoutés après coup : activés aussi pour ceux qui avaient déjà des réglages
 
   // Positions : quelle note de l'accord est à la basse
   const INVS = [
-    { id: "i0", name: "position fondamentale", short: "Fondamentale",     bass: "la fondamentale à la basse" },
-    { id: "i1", name: "1er renversement",      short: "1er renversement", bass: "la tierce à la basse" },
-    { id: "i2", name: "2e renversement",       short: "2e renversement",  bass: "la quinte à la basse" },
-    { id: "i3", name: "3e renversement",       short: "3e renversement",  bass: "la septième à la basse" },
+    { id: "i0", name: "position fondamentale", short: "Fondamentale",     bass: "la fondamentale à la basse", hint: "la fondamentale à la basse" },
+    { id: "i1", name: "1er renversement",      short: "1er renversement", bass: "la tierce à la basse",    hint: "2e note à la basse (tierce, ou 2de / 4te des sus)" },
+    { id: "i2", name: "2e renversement",       short: "2e renversement",  bass: "la quinte à la basse",    hint: "la quinte à la basse" },
+    { id: "i3", name: "3e renversement",       short: "3e renversement",  bass: "la septième à la basse",  hint: "4e note à la basse (7e, ou 6te)" },
   ];
+
+  // quelle note est à la basse, pour cet accord : « la tierce », « la quarte », « la sixte »…
+  const bassOf = (ch, inv) => inv === 0 ? "la fondamentale à la basse" : `la ${ch.steps[inv - 1].name.split(" ")[0]} à la basse`;
+  // ensemble de notes + basse pour un accord, une fondamentale et une position
+  function shape(ch, rootPc, inv) {
+    const pcs = ch.rel.map(x => (rootPc + x) % 12);
+    return { bass: pcs[inv], set: [...pcs].sort((a, b) => a - b).join(",") };
+  }
+  // (accord, position) donne-t-il exactement ces notes avec cette basse, sur une fondamentale quelconque ?
+  function sameSound(ch, inv, target) {
+    if (inv >= ch.rel.length) return false;
+    const root = ((target.bass - ch.rel[inv]) % 12 + 12) % 12;
+    const sh = shape(ch, root, inv);
+    return sh.bass === target.bass && sh.set === target.set;
+  }
 
   const spell = (l, a) => LETTERS[l] + ACC[a];
   // les altérations passent par une police de symboles (la police du site ne les a pas)
@@ -84,7 +104,7 @@
   }
   // « Do mineur », « Fa♯ demi-diminué »…
   const chordName = (rootName, ch) => `${rootName} ${ch.name}`;
-  const chordSym = (rootName, ch) => rootName + (ch.sym === "maj7" ? " maj7" : ch.sym);
+  const chordSym = (rootName, ch) => rootName + (/^(maj|sus)/.test(ch.sym) ? " " : "") + ch.sym;
 
   /* ------------------------------------------------------------------ *
    *  Stockage (facultatif)
@@ -106,7 +126,11 @@
     const s = { topic: "iv", intervals: IV_IDS.slice(), chords: CH_IDS.slice(), roots: ROOTS.map(r => r.pc), sound: true, auto: false, mode: "note", dir: "up", focus: false, inv: false };
     if (!raw || typeof raw !== "object") return s;
     if (Array.isArray(raw.intervals)) s.intervals = IV_IDS.filter(id => raw.intervals.includes(id));
-    if (Array.isArray(raw.chords)) s.chords = CH_IDS.filter(id => raw.chords.includes(id));
+    if (Array.isArray(raw.chords)) {
+      const want = raw.chv >= 2 ? raw.chords : raw.chords.concat(NEW_CHORDS);
+      s.chords = CH_IDS.filter(id => want.includes(id));
+    }
+    s.chv = 2;
     if (Array.isArray(raw.roots)) s.roots = ROOTS.map(r => r.pc).filter(pc => raw.roots.includes(pc));
     if (typeof raw.sound === "boolean") s.sound = raw.sound;
     if (typeof raw.auto === "boolean") s.auto = raw.auto;
@@ -255,7 +279,7 @@
       els.cheatTitle.textContent = "Formules";
       els.cheat.innerHTML = "<tbody>" + CHORDS.map(ch =>
         `<tr><td>${cap(ch.name)}</td><td class="f">${ch.steps.map(s => s.short).join(" · ")}</td></tr>`).join("")
-        + INVS.map(v => `<tr><td>${cap(v.name)}</td><td class="f">${v.bass}</td></tr>`).join("") + "</tbody>";
+        + INVS.map(v => `<tr><td>${cap(v.name)}</td><td class="f">${v.hint}</td></tr>`).join("") + "</tbody>";
     } else {
       els.cheatTitle.textContent = "Demi-tons";
       els.cheat.innerHTML = "<tbody>" + INTERVALS.map(iv =>
@@ -305,7 +329,7 @@
   }));
   document.querySelectorAll("[data-chords]").forEach(b => b.addEventListener("click", () => {
     const p = b.dataset.chords;
-    settings.chords = p === "all" ? CH_IDS.slice() : p === "triads" ? CHORDS.filter(c => c.triad).map(c => c.id) : CHORDS.filter(c => !c.triad).map(c => c.id);
+    settings.chords = p === "all" ? CH_IDS.slice() : CHORDS.filter(c => c.group === { triads: "triad", sevenths: "seventh", other: "other" }[p]).map(c => c.id);
     renderChips(); saveSettings();
   }));
   document.querySelectorAll("[data-roots]").forEach(b => b.addEventListener("click", () => {
@@ -427,7 +451,7 @@
     els.answersIv.className = "answer-grid iv-grid";
     let options;
     if (isCh()) {
-      options = items.map(ch => ({ label: ch.short, sub: ch.steps.map(s => s.short).join(" · "), test: x => x.id === ch.id }));
+      options = items.map(ch => ({ ch, label: ch.short, sub: ch.steps.map(s => s.short).join(" · "), test: x => x.id === ch.id }));
     } else if (settings.mode === "ear") {
       // même nombre de demi-tons = même son : un seul bouton
       const bySemis = new Map();
@@ -453,7 +477,7 @@
       els.answersIv.append(h1, g1, h2, g2);
       optBtns = options.map(o => makeBtn(o, pickType, g1));
       const max = Math.max(...items.map(ch => ch.steps.length + 1));
-      invOptBtns = INVS.slice(0, max).map((v, i) => makeBtn({ label: v.short, sub: v.bass, inv: i }, pickInv, g2));
+      invOptBtns = INVS.slice(0, max).map((v, i) => makeBtn({ label: v.short, sub: v.hint, inv: i }, pickInv, g2));
       updateCheck();
       return;
     }
@@ -626,7 +650,7 @@
     if (isCh()) {
       const { notes, voiced, item, sym, inv } = current;
       notes.forEach((n, i) => { unmark(n.midi, "picked"); mark(n.midi, i ? "target" : "root", n.name); });
-      const pos = settings.inv ? ` · ${INVS[inv].name}, ${INVS[inv].bass}` : "";
+      const pos = settings.inv ? ` · ${INVS[inv].name}, ${bassOf(item, inv)}` : "";
       els.semis.innerHTML = `<b>${fmt(sym)}</b> : ${voiced.map(n => fmt(n.name)).join(" · ")} <span class="soft">(${item.steps.map(s => s.name).join(", ")}${pos})</span>`;
       return;
     }
@@ -741,22 +765,29 @@
     const list = current.voiced.map(n => `<b>${fmt(n.name)}</b>`).join(", ");
     let msg = `${fmt(cap(current.title))} : ${list}.`;
     if (!typeOk) msg += ` <span class="soft">En trop : ${wrong.map(pc => PC_LABEL[pc].map(fmt).join(" / ")).join(", ")}.</span>`;
-    else if (!bassOk) msg += ` <span class="soft">Les bonnes notes, mais la basse doit être ${fmt(current.bass.name)} (${INVS[current.inv].bass}).</span>`;
+    else if (!bassOk) msg += ` <span class="soft">Les bonnes notes, mais la basse doit être ${fmt(current.bass.name)} (${bassOf(current.item, current.inv)}).</span>`;
     finish(ok, tag(ok) + msg);
     playCurrent();
   }
   // Nommer / oreille avec renversements : accord + position
   function checkNamed() {
     if (sel.type === null || sel.inv === null) return;
-    const typeOk = sel.type.test(current.item);
-    const invOk = sel.inv === current.inv;
-    const ok = typeOk && invOk;
+    // mêmes notes, même basse = même accord (ex. Do6 et Lam7 au 1er renversement) : les deux lectures sont justes
+    const target = shape(current.item, current.root.pc, current.inv);
+    const alt = sameSound(sel.type.ch, sel.inv, target) && !(sel.type.test(current.item) && sel.inv === current.inv);
+    const ok = alt || (sel.type.test(current.item) && sel.inv === current.inv);
+    const typeOk = ok || sel.type.test(current.item);
+    const invOk = ok || sel.inv === current.inv;
     score(ok, { type: typeOk, inv: invOk });
-    optBtns.forEach(b => { b.disabled = true; b.classList.remove("picked"); if (b._opt.test(current.item)) b.classList.add("correct"); else if (b._opt === sel.type) b.classList.add("incorrect"); });
-    invOptBtns.forEach(b => { b.disabled = true; b.classList.remove("picked"); if (b._opt.inv === current.inv) b.classList.add("correct"); else if (b._opt.inv === sel.inv) b.classList.add("incorrect"); });
+    optBtns.forEach(b => { b.disabled = true; b.classList.remove("picked"); if (b._opt.test(current.item) || (ok && b._opt === sel.type)) b.classList.add("correct"); else if (b._opt === sel.type) b.classList.add("incorrect"); });
+    invOptBtns.forEach(b => { b.disabled = true; b.classList.remove("picked"); if (b._opt.inv === current.inv || (ok && b._opt.inv === sel.inv)) b.classList.add("correct"); else if (b._opt.inv === sel.inv) b.classList.add("incorrect"); });
     revealPiano();
     let msg = `${current.voiced.map(n => fmt(n.name)).join(", ")} : <b>${fmt(current.title)}</b> <span class="soft">(${fmt(current.sym)})</span>.`;
-    if (typeOk && !invOk) msg += ` <span class="soft">Bon accord, mauvaise position : ${INVS[current.inv].bass}.</span>`;
+    if (alt) {
+      const r = ((target.bass - sel.type.ch.rel[sel.inv]) % 12 + 12) % 12;
+      const rn = spell(ROOTS[r].l, ROOTS[r].a);
+      msg += ` <span class="soft">Ta lecture aussi est juste : mêmes notes que ${fmt(chordName(rn, sel.type.ch))}, ${INVS[sel.inv].name}.</span>`;
+    } else if (typeOk && !invOk) msg += ` <span class="soft">Bon accord, mauvaise position : ${bassOf(current.item, current.inv)}.</span>`;
     else if (!typeOk && invOk) msg += ` <span class="soft">Bonne position, mauvais accord.</span>`;
     finish(ok, tag(ok) + msg);
     playCurrent();

@@ -29,7 +29,10 @@ ou 3e renversement (septièmes). Pour construire, on commence par la basse ; pou
 reconnaître à l'oreille, on donne l'accord et sa position.
 
 Triades : majeur, mineur, diminué, augmenté. Septièmes : de dominante, majeure,
-mineur septième, demi-diminué, septième diminuée. Les notes sont orthographiées
+mineur septième, demi-diminué, septième diminuée. Autres : sus2, sus4, sixte (6).
+Quand deux lectures donnent exactement les mêmes notes avec la même basse
+(Do6 = Lam7 au 1er renversement, Do sus2 au 1er renversement = Sol sus4 au 2e),
+les deux réponses sont acceptées. Les notes sont orthographiées
 correctement (Si♭°7 = Si♭, Ré♭, Fa♭, La♭♭).
 
 ## En local
