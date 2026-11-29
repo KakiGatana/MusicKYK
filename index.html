@@ -22,14 +22,10 @@
   <div class="page">
     <header class="top">
       <div class="brand">
-        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
-          <rect class="lg-bg" width="64" height="64" rx="15" />
-          <g class="lg-staff">
-            <path d="M10 18h44" /><path d="M10 25h44" /><path d="M10 32h44" /><path d="M10 39h44" /><path d="M10 46h44" />
-          </g>
-          <path class="lg-slur" d="M25 33.5C28 22 36 19.5 40.5 20.5" />
-          <g class="lg-note lg-a"><g transform="rotate(-22 22 39)"><ellipse cx="22" cy="39" rx="7" ry="5" /><ellipse class="hole" cx="22" cy="39" rx="2.6" ry="3.4" transform="rotate(50 22 39)" /></g></g>
-          <g class="lg-note lg-b"><g transform="rotate(-22 44 25)"><ellipse cx="44" cy="25" rx="7" ry="5" /><ellipse class="hole" cx="44" cy="25" rx="2.6" ry="3.4" transform="rotate(50 44 25)" /></g></g>
+        <svg class="logo" viewBox="9 9 46 46" aria-hidden="true">
+          <path class="lg-s" pathLength="1" d="M26 46C44 48 49 37 40 32.5C31 28 18 31 20 23C22 15.5 33 16 38.5 18.5" />
+          <g transform="rotate(-24 19 46)"><ellipse class="lg-h lg-a" cx="19" cy="46" rx="7.6" ry="5.6" /></g>
+          <g transform="rotate(-24 45 18)"><ellipse class="lg-h lg-b" cx="45" cy="18" rx="7.6" ry="5.6" /></g>
         </svg>
         <div>
           <h1 class="wordmark" aria-label="Solfège"><span>S</span><span>o</span><span>l</span><span>f</span><span>è</span><span>g</span><span>e</span></h1>
@@ -55,7 +51,13 @@
       <button type="button" data-mode="ear"><span class="n">3</span>À l’oreille</button>
     </nav>
 
-    <div class="dirs" role="group" aria-label="Sens des intervalles">
+    <div class="dirs" id="inv-row" role="group" aria-label="Position des accords" hidden>
+      <span class="lbl">Position</span>
+      <button type="button" data-inv="0">Fondamentale</button>
+      <button type="button" data-inv="1">Avec renversements</button>
+    </div>
+
+    <div class="dirs" id="dir-row" role="group" aria-label="Sens des intervalles">
       <span class="lbl">Sens</span>
       <button type="button" data-dir="up">Montant</button>
       <button type="button" data-dir="down">Descendant</button>
@@ -94,9 +96,9 @@
     <details class="fold" id="weak">
       <summary><span>Points faibles</span><small id="weak-summary"></small></summary>
       <div class="fold-body">
-        <p class="weak-head">Mode <b id="weak-mode"></b>, sur les 20 dernières réponses par intervalle.</p>
+        <p class="weak-head">Mode <b id="weak-mode"></b>, sur les 20 dernières réponses.</p>
         <ul class="weak-list" id="weak-list"></ul>
-        <label class="check"><input type="checkbox" id="opt-focus" /><span></span>Faire revenir plus souvent les intervalles ratés</label>
+        <label class="check"><input type="checkbox" id="opt-focus" /><span></span>Faire revenir plus souvent ce qui est raté</label>
       </div>
     </details>
 

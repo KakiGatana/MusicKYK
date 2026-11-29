@@ -24,6 +24,10 @@ Même principe, avec trois modes :
 2. **Nommer l'accord** : Do, Mi♭, Sol : quel accord ?
 3. **À l'oreille** : l'accord est joué en arpège puis plaqué.
 
+Avec l'option **Renversements**, l'accord peut être en position fondamentale, au 1er, 2e
+ou 3e renversement (septièmes). Pour construire, on commence par la basse ; pour nommer ou
+reconnaître à l'oreille, on donne l'accord et sa position.
+
 Triades : majeur, mineur, diminué, augmenté. Septièmes : de dominante, majeure,
 mineur septième, demi-diminué, septième diminuée. Les notes sont orthographiées
 correctement (Si♭°7 = Si♭, Ré♭, Fa♭, La♭♭).

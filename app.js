@@ -55,6 +55,14 @@
     { id: "dim7", name: "septième diminuée",      short: "7 diminuée",      sym: "°7",     steps: [IV["3m"], IV["5d"], IV_7D] },
   ];
 
+  // Positions : quelle note de l'accord est à la basse
+  const INVS = [
+    { id: "i0", name: "position fondamentale", short: "Fondamentale",     bass: "la fondamentale à la basse" },
+    { id: "i1", name: "1er renversement",      short: "1er renversement", bass: "la tierce à la basse" },
+    { id: "i2", name: "2e renversement",       short: "2e renversement",  bass: "la quinte à la basse" },
+    { id: "i3", name: "3e renversement",       short: "3e renversement",  bass: "la septième à la basse" },
+  ];
+
   const spell = (l, a) => LETTERS[l] + ACC[a];
   // les altérations passent par une police de symboles (la police du site ne les a pas)
   const fmt = name => String(name).replace(/[♯♭]+/g, m => `<span class="acc">${m}</span>`);
@@ -90,11 +98,12 @@
   // on ne leur fait pas confiance et on ne garde que des valeurs connues.
   const IV_IDS = INTERVALS.map(i => i.id);
   const CH_IDS = CHORDS.map(c => c.id);
+  const INV_IDS = INVS.map(i => i.id);
   const MODE_IDS = ["note", "name", "ear"];
   const BUCKETS = [...MODE_IDS, ...MODE_IDS.map(m => "ch-" + m)];
   function loadSettings() {
     const raw = store.get("settings", {});
-    const s = { topic: "iv", intervals: IV_IDS.slice(), chords: CH_IDS.slice(), roots: ROOTS.map(r => r.pc), sound: true, auto: false, mode: "note", dir: "up", focus: false };
+    const s = { topic: "iv", intervals: IV_IDS.slice(), chords: CH_IDS.slice(), roots: ROOTS.map(r => r.pc), sound: true, auto: false, mode: "note", dir: "up", focus: false, inv: false };
     if (!raw || typeof raw !== "object") return s;
     if (Array.isArray(raw.intervals)) s.intervals = IV_IDS.filter(id => raw.intervals.includes(id));
     if (Array.isArray(raw.chords)) s.chords = CH_IDS.filter(id => raw.chords.includes(id));
@@ -102,6 +111,7 @@
     if (typeof raw.sound === "boolean") s.sound = raw.sound;
     if (typeof raw.auto === "boolean") s.auto = raw.auto;
     if (typeof raw.focus === "boolean") s.focus = raw.focus;
+    if (typeof raw.inv === "boolean") s.inv = raw.inv;
     if (MODE_IDS.includes(raw.mode)) s.mode = raw.mode;
     if (["up", "down", "both"].includes(raw.dir)) s.dir = raw.dir;
     if (["iv", "ch"].includes(raw.topic)) s.topic = raw.topic;
@@ -119,7 +129,7 @@
     BUCKETS.forEach(bk => {
       const src = bm && typeof bm === "object" ? bm[bk] : null;
       if (!src || typeof src !== "object") return;
-      (bk.startsWith("ch-") ? CH_IDS : IV_IDS).forEach(id => {
+      (bk.startsWith("ch-") ? [...CH_IDS, ...INV_IDS] : IV_IDS).forEach(id => {
         const e = src[id];
         if (!e || typeof e !== "object") return;
         const last = Array.isArray(e.last) ? e.last.filter(x => x === 0 || x === 1).slice(-RECENT) : [];
@@ -178,7 +188,7 @@
     next: $("#btn-next"), listen: $("#btn-listen"), check: $("#btn-check"), piano: $("#piano"), semis: $("#semis"),
     answers: $("#answers"), answersIv: $("#answers-iv"), listenLabel: $("#listen-label"),
     chipsIv: $("#chips-intervals"), chipsCh: $("#chips-chords"), chipsRoots: $("#chips-roots"),
-    setIv: $("#set-intervals"), setCh: $("#set-chords"), dirs: $(".dirs"),
+    setIv: $("#set-intervals"), setCh: $("#set-chords"), dirs: $("#dir-row"), invRow: $("#inv-row"),
     summary: $("#settings-summary"), weakList: $("#weak-list"), weakSummary: $("#weak-summary"), weakMode: $("#weak-mode"),
     focus: $("#opt-focus"), cheat: $("#cheat"), cheatTitle: $("#cheat-title"), sound: $("#opt-sound"), auto: $("#opt-auto"),
     score: $("#stat-score"), acc: $("#stat-acc"), streak: $("#stat-streak"),
@@ -244,7 +254,8 @@
     if (isCh()) {
       els.cheatTitle.textContent = "Formules";
       els.cheat.innerHTML = "<tbody>" + CHORDS.map(ch =>
-        `<tr><td>${cap(ch.name)}</td><td class="f">${ch.steps.map(s => s.short).join(" · ")}</td></tr>`).join("") + "</tbody>";
+        `<tr><td>${cap(ch.name)}</td><td class="f">${ch.steps.map(s => s.short).join(" · ")}</td></tr>`).join("")
+        + INVS.map(v => `<tr><td>${cap(v.name)}</td><td class="f">${v.bass}</td></tr>`).join("") + "</tbody>";
     } else {
       els.cheatTitle.textContent = "Demi-tons";
       els.cheat.innerHTML = "<tbody>" + INTERVALS.map(iv =>
@@ -341,15 +352,25 @@
     els.answersIv.hidden = settings.mode === "note";
     syncButtons();
     els.dirs.hidden = isCh();
+    els.invRow.hidden = !isCh();
+    invBtns.forEach(b => b.setAttribute("aria-pressed", String((b.dataset.inv === "1") === settings.inv)));
+    MODES.ch.note.hint = settings.inv ? "Commence par la note la plus grave (la basse), puis les autres. Ensuite, valide." : "Choisis les notes (cases ou clavier), puis valide.";
     els.setIv.hidden = isCh();
     els.setCh.hidden = !isCh();
     renderCheat();
   }
-  const building = () => isCh() && settings.mode === "note";
+  // « Valider » sert à construire un accord, et à donner accord + position quand les renversements sont actifs
+  const needsCheck = () => isCh() && (settings.mode === "note" || settings.inv);
   function syncButtons() {
-    els.check.hidden = !building() || answered;
-    els.next.hidden = building() && !answered;
+    els.check.hidden = !needsCheck() || answered;
+    els.next.hidden = needsCheck() && !answered;
   }
+  const invBtns = document.querySelectorAll("[data-inv]");
+  invBtns.forEach(b => b.addEventListener("click", () => {
+    const on = b.dataset.inv === "1";
+    if (settings.inv === on) return;
+    settings.inv = on; restart();
+  }));
   const dirBtns = document.querySelectorAll("[data-dir]");
   function renderDirs() { dirBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.dir === settings.dir))); }
   dirBtns.forEach(b => b.addEventListener("click", () => {
@@ -375,13 +396,14 @@
   let qNum = 0;
   let autoTimer = null;
   let optBtns = [];
-  let picked = new Set();   // notes choisies (mode « construire l'accord »)
+  let picked = [];          // notes choisies, dans l'ordre (mode « construire l'accord »)
+  let sel = { type: null, inv: null };  // choix en cours (nommer / oreille avec renversements)
 
   const deOf = name => /^[AEIOUYÉ]/i.test(name) ? "d’" : "de ";
 
   // Intervalle : mélodique puis harmonique. Accord : arpège puis plaqué.
   function playCurrent(delay = 0.05, animate = true) {
-    const notes = current.notes.map(n => n.midi);
+    const notes = (current.voiced || current.notes).map(n => n.midi);
     const step = isCh() ? 0.32 : 0.55;
     notes.forEach((m, i) => {
       playNote(m, delay + i * step, 1.1);
@@ -391,8 +413,18 @@
     notes.forEach(m => playNote(m, t, 1.9, isCh() ? 0.2 : 0.24));
   }
 
+  function makeBtn(o, onClick, parent) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "ans";
+    b.innerHTML = `<span>${fmt(o.label)}</span>` + (o.sub ? `<small>${o.sub}</small>` : "");
+    b.addEventListener("click", () => onClick(o, b));
+    b._opt = o;
+    parent.appendChild(b);
+    return b;
+  }
   function buildOptionButtons(items) {
     els.answersIv.innerHTML = "";
+    els.answersIv.className = "answer-grid iv-grid";
     let options;
     if (isCh()) {
       options = items.map(ch => ({ label: ch.short, sub: ch.steps.map(s => s.short).join(" · "), test: x => x.id === ch.id }));
@@ -410,15 +442,31 @@
     }
     // en « nommer l'accord » la formule donnerait la réponse : on ne l'affiche qu'à l'oreille
     if (isCh() && settings.mode === "name") options.forEach(o => { o.sub = ""; });
-    optBtns = options.map(o => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "ans";
-      b.innerHTML = `<span>${fmt(o.label)}</span>` + (o.sub ? `<small>${o.sub}</small>` : "");
-      b.addEventListener("click", () => answerOption(o, b));
-      b._opt = o;
-      els.answersIv.appendChild(b);
-      return b;
-    });
+    invOptBtns = [];
+    if (isCh() && settings.inv) {
+      // deux questions : quel accord, et dans quelle position
+      els.answersIv.className = "answer-stack";
+      const h1 = document.createElement("p"); h1.className = "opt-h"; h1.textContent = "Accord";
+      const g1 = document.createElement("div"); g1.className = "answer-grid iv-grid";
+      const h2 = document.createElement("p"); h2.className = "opt-h"; h2.textContent = "Position";
+      const g2 = document.createElement("div"); g2.className = "answer-grid inv-grid";
+      els.answersIv.append(h1, g1, h2, g2);
+      optBtns = options.map(o => makeBtn(o, pickType, g1));
+      const max = Math.max(...items.map(ch => ch.steps.length + 1));
+      invOptBtns = INVS.slice(0, max).map((v, i) => makeBtn({ label: v.short, sub: v.bass, inv: i }, pickInv, g2));
+      updateCheck();
+      return;
+    }
+    optBtns = options.map(o => makeBtn(o, answerOption, els.answersIv));
+  }
+  let invOptBtns = [];
+  function pickType(o, b) {
+    if (answered) return;
+    sel.type = o; optBtns.forEach(x => x.classList.toggle("picked", x === b)); updateCheck();
+  }
+  function pickInv(o, b) {
+    if (answered) return;
+    sel.inv = o.inv; invOptBtns.forEach(x => x.classList.toggle("picked", x === b)); updateCheck();
   }
 
   function noQuestion(msg) {
@@ -445,10 +493,21 @@
 
     const rootName = spell(root.l, root.a);
     if (isCh()) {
-      const rootMidi = LOW + root.pc;
-      const notes = [{ midi: rootMidi, pc: root.pc, name: rootName }]
-        .concat(item.steps.map(st => { const t = spellInterval(root, st, 1); return { midi: rootMidi + st.semis, pc: t.pc, name: t.name }; }));
-      current = { root, item, rootName, rootMidi, notes, title: chordName(rootName, item), sym: chordSym(rootName, item) };
+      // notes dans l'ordre de l'accord (fondamentale, tierce, quinte, septième)
+      const notes = [{ pc: root.pc, name: rootName }]
+        .concat(item.steps.map(st => { const t = spellInterval(root, st, 1); return { pc: t.pc, name: t.name }; }));
+      const inv = settings.inv ? Math.floor(Math.random() * notes.length) : 0;
+      // disposition serrée en partant de la basse
+      const voiced = notes.slice(inv).concat(notes.slice(0, inv));
+      let prev = null;
+      voiced.forEach(n => {
+        n.midi = prev === null ? LOW + n.pc : prev.midi + (((n.pc - prev.pc) % 12 + 12) % 12 || 12);
+        prev = n;
+      });
+      const bass = voiced[0];
+      const title = chordName(rootName, item) + (settings.inv ? `, ${INVS[inv].name}` : "");
+      const sym = chordSym(rootName, item) + (inv ? `/${bass.name}` : "");
+      current = { root, item, rootName, rootMidi: notes[0].midi, notes, voiced, inv, bass, title, sym };
     } else {
       const dir = settings.dir === "down" ? -1 : settings.dir === "both" ? (Math.random() < 0.5 ? 1 : -1) : 1;
       const target = spellInterval(root, item, dir);
@@ -462,7 +521,8 @@
       };
     }
     answered = false;
-    picked = new Set();
+    picked = [];
+    sel = { type: null, inv: null };
     syncButtons();
     qNum++;
 
@@ -478,17 +538,27 @@
       if (m === "note") {
         els.question.innerHTML = `Construis l’accord <span class="int">${fmt(current.title)}</span> ?`;
         ansEls.forEach(b => { b.disabled = false; b.classList.remove("correct", "incorrect", "picked"); });
-        ansEls[root.pc].disabled = true;
-        mark(current.rootMidi, "root", rootName);
+        if (!settings.inv) {
+          // sans renversement, la fondamentale est donnée
+          ansEls[root.pc].disabled = true;
+          mark(current.rootMidi, "root", rootName);
+          playNote(current.rootMidi, 0.02, 1.2);
+        }
         updateCheck();
-        playNote(current.rootMidi, 0.02, 1.2);
       } else if (m === "name") {
-        els.question.innerHTML = `${current.notes.map(n => `<span class="nt${n.midi === current.rootMidi ? "" : " t"}">${fmt(n.name)}</span>`).join(", ")} : quel accord ?`;
-        buildOptionButtons(items);
-        current.notes.forEach((n, i) => mark(n.midi, i ? "target" : "root", n.name));
+        if (settings.inv) {
+          // notes de la basse vers l'aigu, sans dire laquelle est la fondamentale
+          els.question.innerHTML = `${current.voiced.map(n => `<span class="nt t">${fmt(n.name)}</span>`).join(", ")} : quel accord, dans quelle position ?`;
+          buildOptionButtons(items);
+          current.voiced.forEach(n => mark(n.midi, "target", n.name));
+        } else {
+          els.question.innerHTML = `${current.notes.map(n => `<span class="nt${n.midi === current.rootMidi ? "" : " t"}">${fmt(n.name)}</span>`).join(", ")} : quel accord ?`;
+          buildOptionButtons(items);
+          current.notes.forEach((n, i) => mark(n.midi, i ? "target" : "root", n.name));
+        }
         playCurrent();
       } else {
-        els.question.innerHTML = `Quel accord entends-tu ?`;
+        els.question.innerHTML = settings.inv ? `Quel accord entends-tu, dans quelle position ?` : `Quel accord entends-tu ?`;
         buildOptionButtons(items);
         playCurrent(0.1, false);
       }
@@ -533,16 +603,20 @@
     clearTimeout(k._t); k._t = setTimeout(() => k.classList.remove("press"), 160);
   }
 
-  function score(ok) {
+  function record(id, ok) {
+    const tab = stats.byMode[bucket()];
+    const e = tab[id] || (tab[id] = { n: 0, ok: 0, last: [] });
+    e.n++; if (ok) e.ok++;
+    e.last.push(ok ? 1 : 0); if (e.last.length > RECENT) e.last.shift();
+  }
+  function score(ok, parts) {
     answered = true;
     clearTimeout(autoTimer);
     stats.total++;
     if (ok) { stats.score++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); }
     else stats.streak = 0;
-    const tab = stats.byMode[bucket()];
-    const e = tab[current.item.id] || (tab[current.item.id] = { n: 0, ok: 0, last: [] });
-    e.n++; if (ok) e.ok++;
-    e.last.push(ok ? 1 : 0); if (e.last.length > RECENT) e.last.shift();
+    if (parts) { record(current.item.id, parts.type); record(INVS[current.inv].id, parts.inv); }
+    else record(current.item.id, ok);
     store.set("stats", stats);
     renderStats(ok);
     renderWeak();
@@ -550,9 +624,10 @@
 
   function revealPiano() {
     if (isCh()) {
-      const { notes, item, sym } = current;
+      const { notes, voiced, item, sym, inv } = current;
       notes.forEach((n, i) => { unmark(n.midi, "picked"); mark(n.midi, i ? "target" : "root", n.name); });
-      els.semis.innerHTML = `<b>${fmt(sym)}</b> : ${notes.map(n => fmt(n.name)).join(" · ")} <span class="soft">(${item.steps.map(s => s.name).join(", ")})</span>`;
+      const pos = settings.inv ? ` · ${INVS[inv].name}, ${INVS[inv].bass}` : "";
+      els.semis.innerHTML = `<b>${fmt(sym)}</b> : ${voiced.map(n => fmt(n.name)).join(" · ")} <span class="soft">(${item.steps.map(s => s.name).join(", ")}${pos})</span>`;
       return;
     }
     const { rootMidi, targetMidi, rootName, target, item, dir } = current;
@@ -606,40 +681,84 @@
   }
 
   // Accords, mode « construire » : on coche les notes puis on valide
-  const pickMidi = pc => current.rootMidi + ((pc - current.root.pc + 12) % 12);
-  const needed = () => current.notes.length - 1;
+  // Sans renversement : la fondamentale est posée, on ajoute les autres notes au-dessus.
+  // Avec renversements : la première note choisie est la basse, les suivantes se placent au-dessus.
+  function pickMidi(pc, order) {
+    const base = settings.inv ? order[0] : current.root.pc;
+    const baseMidi = LOW + base;
+    return baseMidi + ((pc - base + 12) % 12);
+  }
+  const needed = () => (settings.inv ? current.notes.length : current.notes.length - 1);
+  function drawPicks() {
+    keyEls.forEach((k, m) => { if (k.classList.contains("picked")) unmark(m, "picked"); });
+    ansEls.forEach(b => b.classList.remove("picked"));
+    picked.forEach((pc, i) => {
+      ansEls[pc].classList.add("picked");
+      mark(pickMidi(pc, picked), "picked", PC_LABEL[pc][0] + (settings.inv && i === 0 ? " ↓" : ""));
+    });
+  }
   function togglePick(pc) {
-    if (pc === current.root.pc) return;
-    const m = pickMidi(pc);
-    if (picked.has(pc)) {
-      picked.delete(pc); ansEls[pc].classList.remove("picked"); unmark(m, "picked");
-    } else {
-      if (picked.size >= needed()) return;
-      picked.add(pc); ansEls[pc].classList.add("picked"); mark(m, "picked", PC_LABEL[pc][0]);
-      playNote(m, 0, 0.9);
+    if (!settings.inv && pc === current.root.pc) return;
+    const i = picked.indexOf(pc);
+    if (i >= 0) picked.splice(i, 1);
+    else {
+      if (picked.length >= needed()) return;
+      picked.push(pc);
+      playNote(pickMidi(pc, picked), 0, 0.9);
     }
+    drawPicks();
     updateCheck();
   }
   function updateCheck() {
-    const n = needed();
-    els.check.disabled = picked.size !== n;
-    els.check.textContent = picked.size === n ? "Valider" : `Valider (${picked.size}/${n})`;
+    if (!current) return;
+    if (settings.mode === "note") {
+      const n = needed();
+      els.check.disabled = picked.length !== n;
+      els.check.textContent = picked.length === n ? "Valider" : `Valider (${picked.length}/${n})`;
+    } else {
+      const done = sel.type !== null && sel.inv !== null;
+      els.check.disabled = !done;
+      els.check.textContent = "Valider";
+    }
   }
   function checkChord() {
-    if (!current || answered || !isCh() || settings.mode !== "note" || picked.size !== needed()) return;
-    const want = new Set(current.notes.slice(1).map(n => n.pc));
-    const wrong = [...picked].filter(pc => !want.has(pc));
-    const ok = wrong.length === 0;
-    score(ok);
+    if (!current || answered || !isCh()) return;
+    if (settings.mode !== "note") return checkNamed();
+    if (picked.length !== needed()) return;
+    const want = new Set(current.notes.map(n => n.pc));
+    const wrong = picked.filter(pc => !want.has(pc));
+    const typeOk = wrong.length === 0;
+    const bassOk = !settings.inv || picked[0] === current.bass.pc;
+    const ok = typeOk && bassOk;
+    const order = picked.slice();
+    score(ok, settings.inv ? { type: typeOk, inv: ok } : null);
     ansEls.forEach(b => { b.disabled = true; b.classList.remove("picked"); });
-    current.notes.slice(1).forEach(n => ansEls[n.pc].classList.add("correct"));
+    keyEls.forEach((k, m) => { if (k.classList.contains("picked")) unmark(m, "picked"); });
+    current.notes.slice(settings.inv ? 0 : 1).forEach(n => ansEls[n.pc].classList.add("correct"));
     wrong.forEach(pc => ansEls[pc].classList.add("incorrect"));
     revealPiano();
-    wrong.forEach(pc => { const m = pickMidi(pc); unmark(m, "picked"); mark(m, "wrong", PC_LABEL[pc][0]); });
-    const list = current.notes.map(n => `<b>${fmt(n.name)}</b>`).join(", ");
-    finish(ok, ok
-      ? `${tag(true)}${fmt(cap(current.title))} : ${list}.`
-      : `${tag(false)}${fmt(cap(current.title))} : ${list}. <span class="soft">En trop : ${wrong.map(pc => PC_LABEL[pc].map(fmt).join(" / ")).join(", ")}.</span>`);
+    wrong.forEach(pc => { const m = pickMidi(pc, order); if (!current.voiced.some(n => n.midi === m)) mark(m, "wrong", PC_LABEL[pc][0]); });
+    const list = current.voiced.map(n => `<b>${fmt(n.name)}</b>`).join(", ");
+    let msg = `${fmt(cap(current.title))} : ${list}.`;
+    if (!typeOk) msg += ` <span class="soft">En trop : ${wrong.map(pc => PC_LABEL[pc].map(fmt).join(" / ")).join(", ")}.</span>`;
+    else if (!bassOk) msg += ` <span class="soft">Les bonnes notes, mais la basse doit être ${fmt(current.bass.name)} (${INVS[current.inv].bass}).</span>`;
+    finish(ok, tag(ok) + msg);
+    playCurrent();
+  }
+  // Nommer / oreille avec renversements : accord + position
+  function checkNamed() {
+    if (sel.type === null || sel.inv === null) return;
+    const typeOk = sel.type.test(current.item);
+    const invOk = sel.inv === current.inv;
+    const ok = typeOk && invOk;
+    score(ok, { type: typeOk, inv: invOk });
+    optBtns.forEach(b => { b.disabled = true; b.classList.remove("picked"); if (b._opt.test(current.item)) b.classList.add("correct"); else if (b._opt === sel.type) b.classList.add("incorrect"); });
+    invOptBtns.forEach(b => { b.disabled = true; b.classList.remove("picked"); if (b._opt.inv === current.inv) b.classList.add("correct"); else if (b._opt.inv === sel.inv) b.classList.add("incorrect"); });
+    revealPiano();
+    let msg = `${current.voiced.map(n => fmt(n.name)).join(", ")} : <b>${fmt(current.title)}</b> <span class="soft">(${fmt(current.sym)})</span>.`;
+    if (typeOk && !invOk) msg += ` <span class="soft">Bon accord, mauvaise position : ${INVS[current.inv].bass}.</span>`;
+    else if (!typeOk && invOk) msg += ` <span class="soft">Bonne position, mauvais accord.</span>`;
+    finish(ok, tag(ok) + msg);
     playCurrent();
   }
   els.check.addEventListener("click", checkChord);
@@ -685,7 +804,7 @@
     return items[items.length - 1];
   }
   function renderWeak() {
-    const all = isCh() ? CHORDS : INTERVALS;
+    const all = isCh() ? (settings.inv ? [...CHORDS, ...INVS] : CHORDS) : INTERVALS;
     const rows = all.map(it => ({ it, e: stats.byMode[bucket()][it.id], r: rateOf(it.id) }));
     const played = rows.filter(x => x.r !== null).sort((a, b) => a.r - b.r || b.e.n - a.e.n);
     const unplayed = rows.filter(x => x.r === null);
