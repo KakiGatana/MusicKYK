@@ -176,6 +176,25 @@
         <div class="row">
           <button class="link danger" type="button" id="btn-reset">Remettre les scores à zéro</button>
         </div>
+
+        <h3>Sauvegarde des scores</h3>
+        <p class="note">Pour garder tes scores et tes réglages en changeant de téléphone, de navigateur ou d’adresse du site.</p>
+        <div class="row save-row">
+          <button class="btn small" type="button" id="btn-export-file">Télécharger un fichier</button>
+          <button class="btn small line" type="button" id="btn-export-code">Copier le code</button>
+        </div>
+        <div class="row save-row">
+          <label class="btn small line" for="import-file">Importer un fichier<input class="vh" type="file" id="import-file" accept=".json,application/json" /></label>
+          <button class="btn small line" type="button" id="btn-import-code">Coller un code</button>
+        </div>
+        <div class="import-box" id="import-box" hidden>
+          <textarea id="import-text" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Colle ici le code de sauvegarde (il commence par SOLFEGE1:)"></textarea>
+          <div class="row">
+            <button class="btn small" type="button" id="btn-import-go">Importer</button>
+            <button class="link" type="button" id="btn-import-cancel">Annuler</button>
+          </div>
+        </div>
+        <p class="save-msg" id="save-msg" role="status"></p>
       </div>
     </details>
 

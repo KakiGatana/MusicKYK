@@ -49,6 +49,12 @@ L'appli s'installe comme une appli : sur iPhone, Safari → Partager → « Sur 
 sur Android, Chrome → menu → « Ajouter à l'écran d'accueil ». Icônes dans `icons/`
 (source : `icons/icon-source.svg`).
 
+## Sauvegarde des scores
+
+Réglages → Sauvegarde des scores : télécharger un fichier `.json` ou copier un code texte
+(`SOLFEGE1:…`), puis l'importer sur un autre appareil ou une autre adresse du site.
+À l'import, tout est revérifié : seules les valeurs connues sont gardées.
+
 ## Hébergement
 
 Site statique, sans build. Il fonctionne sur GitHub Pages et sur Cloudflare Pages

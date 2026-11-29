@@ -304,6 +304,21 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .cheat td.f { font-weight: 650; font-size: 14.5px; }
 .cheat td:last-child { text-align: right; font-weight: 800; color: var(--brass-2); font-variant-numeric: tabular-nums; }
 
+/* ---------- Sauvegarde ---------- */
+.note { margin: 0 0 10px; font-size: 15px; color: var(--cream-3); max-width: 60ch; }
+.save-row { gap: 8px; margin-top: 8px; }
+.btn.small { flex: 0 0 auto; min-height: 44px; font-size: 15px; padding: 9px 15px; }
+label.btn { cursor: pointer; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+label.btn:focus-within { outline: 3px solid var(--brass-2); outline-offset: 3px; }
+.import-box { margin-top: 12px; }
+.import-box textarea {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--brass-dim); background: rgba(12, 9, 9, .6);
+  color: var(--cream); font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; resize: vertical;
+}
+.save-msg { margin: 10px 0 0; min-height: 1.3em; font-size: 15px; color: var(--root); }
+.save-msg.bad { color: var(--wrong); }
+
 /* ---------- Points faibles ---------- */
 .weak-head { margin: 0 0 12px; font-size: 15px; color: var(--cream-3); }
 .weak-head b { color: var(--cream); }

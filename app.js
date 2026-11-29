@@ -414,9 +414,91 @@
   bindCheck(els.confirm, "confirm", () => restart());
   bindCheck(els.names, "names", () => { resetKeyNames(); redrawMarks(); });
   $("#btn-reset").addEventListener("click", () => {
+    if (!confirm("Remettre tous les scores à zéro ? Pense à faire une sauvegarde avant si tu veux les garder.")) return;
     Object.assign(stats, { score: 0, total: 0, streak: 0, best: 0, byMode: emptyBuckets() });
     store.set("stats", stats); renderStats(); renderWeak();
   });
+
+  /* ------------------------------------------------------------------ *
+   *  Sauvegarde : export / import des scores et réglages
+   *  (fichier .json, ou code texte à copier-coller, pratique sur téléphone)
+   * ------------------------------------------------------------------ */
+  const SAVE_PREFIX = "SOLFEGE1:";
+  const MAX_IMPORT = 500000; // caractères : une vraie sauvegarde fait quelques Ko
+  const saveMsg = $("#save-msg");
+  const say = (text, bad) => { saveMsg.textContent = text; saveMsg.classList.toggle("bad", !!bad); };
+  const backup = () => ({ app: "solfege", v: 1, date: new Date().toISOString(), settings, stats });
+  function toB64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  function fromB64(b64) {
+    const bin = atob(b64.replace(/\s+/g, ""));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  $("#btn-export-file").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(backup(), null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `solfege-scores-${today()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    say("Fichier téléchargé. Garde-le de côté, puis utilise « Importer un fichier » sur l’autre appareil.");
+  });
+  $("#btn-export-code").addEventListener("click", async () => {
+    const code = SAVE_PREFIX + toB64(JSON.stringify(backup()));
+    try {
+      await navigator.clipboard.writeText(code);
+      say("Code copié. Colle-le où tu veux (message, notes…), puis « Coller un code » sur l’autre appareil.");
+    } catch {
+      // presse-papiers refusé : on affiche le code pour le copier à la main
+      importBox.hidden = false; importText.value = code; importText.select();
+      say("Copie automatique impossible : le code est affiché ci-dessus, copie-le à la main.");
+    }
+  });
+
+  const importBox = $("#import-box"), importText = $("#import-text");
+  $("#btn-import-code").addEventListener("click", () => { importBox.hidden = false; importText.value = ""; importText.focus(); say(""); });
+  $("#btn-import-cancel").addEventListener("click", () => { importBox.hidden = true; say(""); });
+  $("#btn-import-go").addEventListener("click", () => restoreFrom(importText.value));
+  $("#import-file").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    if (f.size > MAX_IMPORT) return say("Ce fichier est trop gros pour être une sauvegarde de Solfège.", true);
+    const r = new FileReader();
+    r.onload = () => restoreFrom(String(r.result));
+    r.onerror = () => say("Impossible de lire ce fichier.", true);
+    r.readAsText(f);
+  });
+
+  function restoreFrom(text) {
+    text = String(text || "").trim();
+    if (!text) return say("Rien à importer.", true);
+    if (text.length > MAX_IMPORT) return say("C’est trop long pour être une sauvegarde de Solfège.", true);
+    let data;
+    try {
+      data = JSON.parse(text.startsWith(SAVE_PREFIX) ? fromB64(text.slice(SAVE_PREFIX.length)) : text);
+    } catch { return say("Ce n’est pas une sauvegarde valide (code incomplet ou mal copié ?).", true); }
+    if (!data || data.app !== "solfege" || typeof data.settings !== "object" || typeof data.stats !== "object" || !data.settings || !data.stats) {
+      return say("Ce n’est pas une sauvegarde de Solfège.", true);
+    }
+    const d = new Date(data.date);
+    const when = isNaN(d) ? "" : ` du ${d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}`;
+    const n = Number.isSafeInteger(data.stats.total) ? data.stats.total : 0;
+    if (!confirm(`Remplacer tes scores et réglages actuels par la sauvegarde${when} (${n} réponse${n > 1 ? "s" : ""}) ?`)) return;
+    // on enregistre tel quel : au rechargement, tout est revérifié (seules les valeurs connues sont gardées)
+    store.set("settings", data.settings);
+    store.set("stats", data.stats);
+    try { sessionStorage.setItem("solfege:splash", "1"); } catch { /* ignore */ }
+    location.reload();
+  }
 
   /* ------------------------------------------------------------------ *
    *  Thèmes et modes
