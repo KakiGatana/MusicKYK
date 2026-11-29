@@ -44,6 +44,11 @@
     </header>
     <div class="staff" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
+    <nav class="topics" aria-label="Thème">
+      <button type="button" data-topic="iv">Intervalles</button>
+      <button type="button" data-topic="ch">Accords</button>
+    </nav>
+
     <nav class="modes" aria-label="Mode de jeu">
       <button type="button" data-mode="note"><span class="n">1</span>Trouver la note</button>
       <button type="button" data-mode="name"><span class="n">2</span>Nommer l’intervalle</button>
@@ -62,6 +67,7 @@
       <h2 id="question"></h2>
       <p class="feedback" id="feedback" role="status"></p>
       <div class="q-actions">
+        <button class="btn" id="btn-check" type="button" hidden disabled>Valider</button>
         <button class="btn" id="btn-next" type="button" disabled>Suivante</button>
         <button class="btn line" id="btn-listen" type="button"><span id="listen-label">Écouter</span></button>
       </div>
@@ -75,6 +81,7 @@
           <li><i class="sw root"></i>Départ</li>
           <li><i class="sw target"></i>Réponse</li>
           <li><i class="sw wrong"></i>Erreur</li>
+          <li><i class="sw picked"></i>Ton choix</li>
         </ul>
       </div>
     </section>
@@ -96,12 +103,23 @@
     <details class="fold">
       <summary><span>Réglages</span><small id="settings-summary"></small></summary>
       <div class="fold-body">
-        <h3>Intervalles</h3>
-        <div class="chips" id="chips-intervals"></div>
-        <div class="row">
-          <button class="link" type="button" data-preset="all">Tous</button>
-          <button class="link" type="button" data-preset="asked">Sans les justes</button>
-          <button class="link" type="button" data-preset="none">Aucun</button>
+        <div id="set-intervals">
+          <h3>Intervalles</h3>
+          <div class="chips" id="chips-intervals"></div>
+          <div class="row">
+            <button class="link" type="button" data-preset="all">Tous</button>
+            <button class="link" type="button" data-preset="asked">Sans les justes</button>
+            <button class="link" type="button" data-preset="none">Aucun</button>
+          </div>
+        </div>
+        <div id="set-chords" hidden>
+          <h3>Accords</h3>
+          <div class="chips" id="chips-chords"></div>
+          <div class="row">
+            <button class="link" type="button" data-chords="all">Tous</button>
+            <button class="link" type="button" data-chords="triads">Triades</button>
+            <button class="link" type="button" data-chords="sevenths">Septièmes</button>
+          </div>
         </div>
 
         <h3>Notes de départ</h3>
@@ -121,7 +139,7 @@
     </details>
 
     <details class="fold">
-      <summary><span>Demi-tons</span><small>tableau</small></summary>
+      <summary><span id="cheat-title">Demi-tons</span><small>tableau</small></summary>
       <div class="fold-body"><table class="cheat" id="cheat"></table></div>
     </details>
   </div>

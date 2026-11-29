@@ -124,12 +124,27 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .tagline { animation: in-fade .6s ease 1.1s both; }
 .stats { animation: in-fade .6s ease 1.1s both; }
 .staff { animation: in-reveal 1s cubic-bezier(.4, 0, .2, 1) .9s both; }
+.topics { animation: in-rise .5s ease 1.1s both; }
 .modes { animation: in-rise .5s ease 1.15s both; }
 .dirs { animation: in-rise .5s ease 1.2s both; }
 .question { animation: in-rise .55s ease 1.28s both; }
 .board { animation: in-rise .55s ease 1.38s both; }
 .answers { animation: in-rise .55s ease 1.48s both; }
 .fold { animation: in-fade .5s ease 1.58s both; }
+
+/* ---------- Thème : intervalles / accords ---------- */
+.topics { display: flex; justify-content: center; gap: 0; margin-top: 22px; }
+.topics button {
+  background: transparent; border: 1px solid var(--brass); padding: 9px 26px;
+  font-family: var(--deco); font-size: 17px; letter-spacing: .06em; color: var(--cream-2);
+}
+.topics button:first-child { border-radius: 999px 0 0 999px; }
+.topics button:last-child { border-radius: 0 999px 999px 0; border-left: 0; }
+.topics button:hover { color: var(--cream); }
+.topics button[aria-pressed="true"] {
+  background: linear-gradient(180deg, var(--brass-2), var(--brass) 60%, #a77b37); color: #2a1a0c;
+  box-shadow: 0 0 18px -2px rgba(231, 194, 122, .55), inset 0 1px 0 rgba(255, 255, 255, .45);
+}
 
 /* ---------- Modes ---------- */
 .modes {
@@ -223,16 +238,20 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 }
 .key.black.between::after { background: var(--brass-2); bottom: 26px; }
 .key.press { filter: brightness(.86); }
+.key.picked, .key.black.picked { background: var(--neon); color: #2b0716; box-shadow: inset 0 -6px 0 #b8336b, 0 0 22px rgba(255, 92, 157, .7); }
+.key.black.picked { z-index: 3; }
 
 .under { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding: 13px 2px 18px; flex-wrap: wrap; }
 .semis { margin: 0; font-size: 14px; color: var(--cream-2); min-height: 1.4em; }
 .semis b { color: var(--brass-2); }
+.semis .soft { color: var(--cream-3); }
 .legend { display: flex; gap: 14px; list-style: none; margin: 0; padding: 0; font-size: 12px; color: var(--cream-3); }
 .legend li { display: flex; align-items: center; gap: 6px; }
 .sw { width: 10px; height: 10px; display: inline-block; border-radius: 50%; }
 .sw.root { background: var(--root); box-shadow: 0 0 8px var(--root); }
 .sw.target { background: var(--target); box-shadow: 0 0 8px var(--target); }
 .sw.wrong { background: var(--wrong); box-shadow: 0 0 8px var(--wrong); }
+.sw.picked { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
 
 /* ---------- Réponses ---------- */
 .answers { padding-top: 24px; }
@@ -249,6 +268,8 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .ans:hover:not(:disabled) { border-color: var(--brass-2); box-shadow: 0 0 0 1px var(--brass-2), 0 0 18px -4px rgba(231, 194, 122, .6); }
 .ans:active:not(:disabled) { transform: translateY(1px); }
 .ans:disabled { cursor: default; color: var(--cream-3); }
+.ans.picked { border-color: var(--neon); color: var(--neon); box-shadow: 0 0 0 1px var(--neon), 0 0 18px -4px rgba(255, 92, 157, .7); }
+.ans.picked small { color: #ff9cc3; }
 .ans.correct { background: var(--target); border-color: var(--target); color: #2a1a0c; box-shadow: 0 0 22px -2px rgba(240, 181, 71, .7); }
 .ans.correct small { color: #4a3216; }
 .ans.incorrect { background: var(--wrong); border-color: var(--wrong); color: #2a0705; box-shadow: 0 0 22px -2px rgba(255, 90, 79, .7); }
@@ -285,6 +306,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 
 .cheat { width: 100%; max-width: 520px; border-collapse: collapse; font-size: 15px; }
 .cheat td { padding: 8px 0; border-bottom: var(--hair); color: var(--cream-2); }
+.cheat td.f { font-weight: 600; font-size: 14px; }
 .cheat td:last-child { text-align: right; font-weight: 800; color: var(--brass-2); font-variant-numeric: tabular-nums; }
 
 /* ---------- Points faibles ---------- */
@@ -334,6 +356,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
   .stats > div { padding-left: 12px; margin-left: 12px; flex: 1; }
   .stats dd { font-size: 26px; }
   .staff { height: 36px; background-size: 39px 36px; margin-top: 16px; }
+  .topics button { padding: 8px 20px; font-size: 15px; }
   .modes button { font-size: 13px; flex-direction: column; align-items: center; gap: 2px; padding: 11px 6px; }
   .board { padding: 12px 10px 0; }
   .piano { padding: 11px 4px 6px; }

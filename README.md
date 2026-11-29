@@ -16,6 +16,18 @@ quartes et quintes diminuées, justes et augmentées. Les 12 notes peuvent servi
 et la réponse est toujours orthographiée correctement (quarte augmentée de Do = Fa♯,
 quinte diminuée de Do = Sol♭).
 
+## Accords
+
+Même principe, avec trois modes :
+
+1. **Construire l'accord** : Do mineur ? On choisit les notes (cases ou clavier), puis on valide.
+2. **Nommer l'accord** : Do, Mi♭, Sol : quel accord ?
+3. **À l'oreille** : l'accord est joué en arpège puis plaqué.
+
+Triades : majeur, mineur, diminué, augmenté. Septièmes : de dominante, majeure,
+mineur septième, demi-diminué, septième diminuée. Les notes sont orthographiées
+correctement (Si♭°7 = Si♭, Ré♭, Fa♭, La♭♭).
+
 ## En local
 
 Ouvrir `index.html` dans un navigateur. Pas de dépendance, pas de build.
