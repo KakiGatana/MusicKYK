@@ -30,7 +30,7 @@ reconnaître à l'oreille, on donne l'accord et sa position.
 
 Triades : majeur, mineur, diminué, augmenté. Septièmes : de dominante, majeure,
 mineur septième, demi-diminué, septième diminuée. Neuvièmes : de dominante, majeure,
-mineur (renversables jusqu'au 4e renversement, la neuvième à la basse). Onzièmes : 11, m11. Treizièmes : 13, maj13, m13 (sans la 11e,
+mineur (renversables jusqu'au 4e renversement, la neuvième à la basse). Altérés : 7♭9, 7♯9 (renversables). Onzièmes : 11, m11. Treizièmes : 13, maj13, m13 (sans la 11e,
 comme on les joue d'habitude) ; 11e et 13e restent en position fondamentale.
 Autres : sus2, sus4, sixte (6), mineur sixte (m6).
 Quand deux lectures donnent exactement les mêmes notes avec la même basse

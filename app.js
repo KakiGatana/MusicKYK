@@ -64,6 +64,8 @@
   const IV = Object.fromEntries(INTERVALS.map(i => [i.id, i]));
   const IV_7D = { id: "7d", name: "septième diminuée", short: "7e dim", num: 7, semis: 9 };
   const IV_9M = { id: "9M", name: "neuvième majeure", short: "9e maj", num: 9, semis: 14 };
+  const IV_9m = { id: "9m", name: "neuvième mineure", short: "9e min", num: 9, semis: 13 };
+  const IV_9A = { id: "9A", name: "neuvième augmentée", short: "9e aug", num: 9, semis: 15 };
   const IV_11J = { id: "11J", name: "onzième juste", short: "11e juste", num: 11, semis: 17 };
   const IV_13M = { id: "13M", name: "treizième majeure", short: "13e maj", num: 13, semis: 21 };
 
@@ -85,6 +87,8 @@
     { id: "sus4", name: "sus4",                   short: "Sus4",            sym: "sus4",   steps: [IV["4J"], IV["5J"]], group: "other" },
     { id: "6",    name: "sixte",                  short: "Sixte (6)",       sym: "6",      steps: [IV["3M"], IV["5J"], IV["6M"]], group: "other" },
     { id: "m6",   name: "mineur sixte",           short: "Mineur 6",        sym: "m6",     steps: [IV["3m"], IV["5J"], IV["6M"]], group: "other" },
+    { id: "7b9",   name: "septième neuvième mineure",   short: "7♭9",       sym: "7♭9",  steps: [IV["3M"], IV["5J"], IV["7m"], IV_9m], group: "alt" },
+    { id: "7s9",   name: "septième neuvième augmentée", short: "7♯9",       sym: "7♯9",  steps: [IV["3M"], IV["5J"], IV["7m"], IV_9A], group: "alt" },
     { id: "11",    name: "onzième de dominante",   short: "11 de dominante",  sym: "11",    steps: [IV["3M"], IV["5J"], IV["7m"], IV_9M, IV_11J], group: "ext" },
     { id: "m11",   name: "mineur onzième",         short: "Mineur 11",        sym: "m11",   steps: [IV["3m"], IV["5J"], IV["7m"], IV_9M, IV_11J], group: "ext" },
     // 13e : on omet la 11e, comme on le joue d'habitude (elle frotte avec la tierce)
@@ -94,8 +98,8 @@
   ];
   CHORDS.forEach(c => { if (!c.group) c.group = "seventh"; c.rel = [0, ...c.steps.map(st => st.semis)]; });
   // accords ajoutés après coup : activés aussi pour ceux qui avaient déjà des réglages (par version)
-  const NEW_CHORDS = { 2: ["sus2", "sus4", "6"], 3: ["m6", "9", "maj9", "m9"], 4: ["11", "m11", "13", "maj13", "m13"] };
-  const CHV = 4;
+  const NEW_CHORDS = { 2: ["sus2", "sus4", "6"], 3: ["m6", "9", "maj9", "m9"], 4: ["11", "m11", "13", "maj13", "m13"], 5: ["7b9", "7s9"] };
+  const CHV = 5;
   // renversables jusqu'à 5 notes (neuvièmes : jusqu'au 4e renversement) ;
   // les 11e et 13e (6 notes) restent en position fondamentale
   const invertible = ch => ch.rel.length <= 5;
@@ -405,7 +409,7 @@
   }));
   document.querySelectorAll("[data-chords]").forEach(b => b.addEventListener("click", () => {
     const p = b.dataset.chords;
-    const g = { triads: "triad", sevenths: "seventh", ninths: "ninth", ext: "ext", other: "other" }[p];
+    const g = { triads: "triad", sevenths: "seventh", ninths: "ninth", alt: "alt", ext: "ext", other: "other" }[p];
     settings.chords = p === "all" ? CH_IDS.slice() : CHORDS.filter(c => c.group === g).map(c => c.id);
     renderChips(); saveSettings();
   }));
