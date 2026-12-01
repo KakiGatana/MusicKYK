@@ -257,6 +257,8 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .answer-stack { display: block; }
 .opt-h { margin: 0 0 8px; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--brass); }
 .answer-grid + .opt-h { margin-top: 16px; }
+.opt-h.sub { font-size: 12px; color: var(--cream-3); letter-spacing: .04em; margin-top: 12px; }
+.answer-stack > .opt-h.sub:first-child { margin-top: 0; }
 .inv-grid { grid-template-columns: repeat(4, 1fr); }
 .inv-grid .ans { font-size: 16px; }
 
@@ -286,6 +288,8 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .fold h3:first-child { margin-top: 0; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-h { margin: 14px 0 6px; font-size: 13px; font-weight: 700; color: var(--cream-3); }
+#chips-intervals .chip-h:first-child, #chips-chords .chip-h:first-child { margin-top: 0; }
 .chip { background: transparent; border-radius: 999px; border: 1px solid rgba(201, 154, 79, .35); color: var(--cream-2); padding: 7px 12px; font-size: 14.5px; font-weight: 650; }
 .chip[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: #24170a; }
 .row { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
@@ -301,6 +305,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 
 .cheat { width: 100%; max-width: 560px; border-collapse: collapse; font-size: 15.5px; }
 .cheat td { padding: 8px 0; border-bottom: var(--hair); color: var(--cream-2); }
+.cheat tr.grp td { padding-top: 16px; color: var(--brass); font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; text-align: left; }
 .cheat td.f { font-weight: 650; font-size: 14.5px; }
 .cheat td:last-child { text-align: right; font-weight: 800; color: var(--brass-2); font-variant-numeric: tabular-nums; }
 

@@ -45,61 +45,123 @@
   ];
   const IS_BLACK = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0].map(Boolean);
 
+  // Intervalles : simples (jusqu'à l'octave) et redoublés (au-delà)
   const INTERVALS = [
-    { id: "2m", name: "seconde mineure",  short: "2de min",  num: 2, semis: 1 },
-    { id: "2M", name: "seconde majeure",  short: "2de maj",  num: 2, semis: 2 },
-    { id: "3m", name: "tierce mineure",   short: "3ce min",  num: 3, semis: 3 },
-    { id: "3M", name: "tierce majeure",   short: "3ce maj",  num: 3, semis: 4 },
-    { id: "4d", name: "quarte diminuée",  short: "4te dim",  num: 4, semis: 4 },
-    { id: "4J", name: "quarte juste",     short: "4te juste", num: 4, semis: 5, juste: true },
-    { id: "4A", name: "quarte augmentée", short: "4te aug",  num: 4, semis: 6 },
-    { id: "5d", name: "quinte diminuée",  short: "5te dim",  num: 5, semis: 6 },
-    { id: "5J", name: "quinte juste",     short: "5te juste", num: 5, semis: 7, juste: true },
-    { id: "5A", name: "quinte augmentée", short: "5te aug",  num: 5, semis: 8 },
-    { id: "6m", name: "sixte mineure",    short: "6te min",  num: 6, semis: 8 },
-    { id: "6M", name: "sixte majeure",    short: "6te maj",  num: 6, semis: 9 },
-    { id: "7m", name: "septième mineure", short: "7e min",   num: 7, semis: 10 },
-    { id: "7M", name: "septième majeure", short: "7e maj",   num: 7, semis: 11 },
+    { id: "2m",  name: "seconde mineure",    short: "2de min",   num: 2,  semis: 1,  fam: "simple" },
+    { id: "2M",  name: "seconde majeure",    short: "2de maj",   num: 2,  semis: 2,  fam: "simple" },
+    { id: "2A",  name: "seconde augmentée",  short: "2de aug",   num: 2,  semis: 3,  fam: "simple" },
+    { id: "3d",  name: "tierce diminuée",    short: "3ce dim",   num: 3,  semis: 2,  fam: "simple" },
+    { id: "3m",  name: "tierce mineure",     short: "3ce min",   num: 3,  semis: 3,  fam: "simple" },
+    { id: "3M",  name: "tierce majeure",     short: "3ce maj",   num: 3,  semis: 4,  fam: "simple" },
+    { id: "3A",  name: "tierce augmentée",   short: "3ce aug",   num: 3,  semis: 5,  fam: "simple" },
+    { id: "4d",  name: "quarte diminuée",    short: "4te dim",   num: 4,  semis: 4,  fam: "simple" },
+    { id: "4J",  name: "quarte juste",       short: "4te juste", num: 4,  semis: 5,  fam: "simple", juste: true },
+    { id: "4A",  name: "quarte augmentée",   short: "4te aug",   num: 4,  semis: 6,  fam: "simple" },
+    { id: "5d",  name: "quinte diminuée",    short: "5te dim",   num: 5,  semis: 6,  fam: "simple" },
+    { id: "5J",  name: "quinte juste",       short: "5te juste", num: 5,  semis: 7,  fam: "simple", juste: true },
+    { id: "5A",  name: "quinte augmentée",   short: "5te aug",   num: 5,  semis: 8,  fam: "simple" },
+    { id: "6d",  name: "sixte diminuée",     short: "6te dim",   num: 6,  semis: 7,  fam: "simple" },
+    { id: "6m",  name: "sixte mineure",      short: "6te min",   num: 6,  semis: 8,  fam: "simple" },
+    { id: "6M",  name: "sixte majeure",      short: "6te maj",   num: 6,  semis: 9,  fam: "simple" },
+    { id: "6A",  name: "sixte augmentée",    short: "6te aug",   num: 6,  semis: 10, fam: "simple" },
+    { id: "7d",  name: "septième diminuée",  short: "7e dim",    num: 7,  semis: 9,  fam: "simple" },
+    { id: "7m",  name: "septième mineure",   short: "7e min",    num: 7,  semis: 10, fam: "simple" },
+    { id: "7M",  name: "septième majeure",   short: "7e maj",    num: 7,  semis: 11, fam: "simple" },
+    { id: "8J",  name: "octave",             short: "8ve",       num: 8,  semis: 12, fam: "simple", juste: true },
+    { id: "9m",  name: "neuvième mineure",   short: "9e min",    num: 9,  semis: 13, fam: "compound" },
+    { id: "9M",  name: "neuvième majeure",   short: "9e maj",    num: 9,  semis: 14, fam: "compound" },
+    { id: "9A",  name: "neuvième augmentée", short: "9e aug",    num: 9,  semis: 15, fam: "compound" },
+    { id: "10m", name: "dixième mineure",    short: "10e min",   num: 10, semis: 15, fam: "compound" },
+    { id: "10M", name: "dixième majeure",    short: "10e maj",   num: 10, semis: 16, fam: "compound" },
+    { id: "11J", name: "onzième juste",      short: "11e juste", num: 11, semis: 17, fam: "compound", juste: true },
+    { id: "11A", name: "onzième augmentée",  short: "11e aug",   num: 11, semis: 18, fam: "compound" },
+    { id: "12J", name: "douzième juste",     short: "12e juste", num: 12, semis: 19, fam: "compound", juste: true },
+    { id: "13m", name: "treizième mineure",  short: "13e min",   num: 13, semis: 20, fam: "compound" },
+    { id: "13M", name: "treizième majeure",  short: "13e maj",   num: 13, semis: 21, fam: "compound" },
   ];
   const IV = Object.fromEntries(INTERVALS.map(i => [i.id, i]));
-  const IV_7D = { id: "7d", name: "septième diminuée", short: "7e dim", num: 7, semis: 9 };
-  const IV_9M = { id: "9M", name: "neuvième majeure", short: "9e maj", num: 9, semis: 14 };
-  const IV_9m = { id: "9m", name: "neuvième mineure", short: "9e min", num: 9, semis: 13 };
-  const IV_9A = { id: "9A", name: "neuvième augmentée", short: "9e aug", num: 9, semis: 15 };
-  const IV_11J = { id: "11J", name: "onzième juste", short: "11e juste", num: 11, semis: 17 };
-  const IV_13M = { id: "13M", name: "treizième majeure", short: "13e maj", num: 13, semis: 21 };
+  const IV_FAMS = [["simple", "Simples (jusqu’à l’octave)"], ["compound", "Redoublés (au-delà de l’octave)"]];
+  // les 14 intervalles du début : ceux qui étaient déjà là avant l'ajout des autres
+  const FIRST_IVS = ["2m", "2M", "3m", "3M", "4d", "4J", "4A", "5d", "5J", "5A", "6m", "6M", "7m", "7M"];
 
   // Accords : intervalles comptés depuis la fondamentale
+  const C = (id, name, short, sym, ivs, group) => ({ id, name, short, sym, steps: ivs.map(k => IV[k]), group });
   const CHORDS = [
-    { id: "M",    name: "majeur",                 short: "Majeur",          sym: "",       steps: [IV["3M"], IV["5J"]], group: "triad" },
-    { id: "m",    name: "mineur",                 short: "Mineur",          sym: "m",      steps: [IV["3m"], IV["5J"]], group: "triad" },
-    { id: "dim",  name: "diminué",                short: "Diminué",         sym: "°",      steps: [IV["3m"], IV["5d"]], group: "triad" },
-    { id: "aug",  name: "augmenté",               short: "Augmenté",        sym: "+",      steps: [IV["3M"], IV["5A"]], group: "triad" },
-    { id: "7",    name: "septième de dominante",  short: "7 de dominante",  sym: "7",      steps: [IV["3M"], IV["5J"], IV["7m"]] },
-    { id: "maj7", name: "septième majeure",       short: "7 majeure",       sym: "maj7",   steps: [IV["3M"], IV["5J"], IV["7M"]] },
-    { id: "m7",   name: "mineur septième",        short: "Mineur 7",        sym: "m7",     steps: [IV["3m"], IV["5J"], IV["7m"]] },
-    { id: "m7b5", name: "demi-diminué",           short: "Demi-diminué",    sym: "m7♭5",   steps: [IV["3m"], IV["5d"], IV["7m"]] },
-    { id: "dim7", name: "septième diminuée",      short: "7 diminuée",      sym: "°7",     steps: [IV["3m"], IV["5d"], IV_7D] },
-    { id: "9",    name: "neuvième de dominante",  short: "9 de dominante",  sym: "9",      steps: [IV["3M"], IV["5J"], IV["7m"], IV_9M], group: "ninth" },
-    { id: "maj9", name: "neuvième majeure",       short: "9 majeure",       sym: "maj9",   steps: [IV["3M"], IV["5J"], IV["7M"], IV_9M], group: "ninth" },
-    { id: "m9",   name: "mineur neuvième",        short: "Mineur 9",        sym: "m9",     steps: [IV["3m"], IV["5J"], IV["7m"], IV_9M], group: "ninth" },
-    { id: "sus2", name: "sus2",                   short: "Sus2",            sym: "sus2",   steps: [IV["2M"], IV["5J"]], group: "other" },
-    { id: "sus4", name: "sus4",                   short: "Sus4",            sym: "sus4",   steps: [IV["4J"], IV["5J"]], group: "other" },
-    { id: "6",    name: "sixte",                  short: "Sixte (6)",       sym: "6",      steps: [IV["3M"], IV["5J"], IV["6M"]], group: "other" },
-    { id: "m6",   name: "mineur sixte",           short: "Mineur 6",        sym: "m6",     steps: [IV["3m"], IV["5J"], IV["6M"]], group: "other" },
-    { id: "7b9",   name: "septième neuvième mineure",   short: "7♭9",       sym: "7♭9",  steps: [IV["3M"], IV["5J"], IV["7m"], IV_9m], group: "alt" },
-    { id: "7s9",   name: "septième neuvième augmentée", short: "7♯9",       sym: "7♯9",  steps: [IV["3M"], IV["5J"], IV["7m"], IV_9A], group: "alt" },
-    { id: "11",    name: "onzième de dominante",   short: "11 de dominante",  sym: "11",    steps: [IV["3M"], IV["5J"], IV["7m"], IV_9M, IV_11J], group: "ext" },
-    { id: "m11",   name: "mineur onzième",         short: "Mineur 11",        sym: "m11",   steps: [IV["3m"], IV["5J"], IV["7m"], IV_9M, IV_11J], group: "ext" },
-    // 13e : on omet la 11e, comme on le joue d'habitude (elle frotte avec la tierce)
-    { id: "13",    name: "treizième de dominante", short: "13 de dominante",  sym: "13",    steps: [IV["3M"], IV["5J"], IV["7m"], IV_9M, IV_13M], group: "ext" },
-    { id: "maj13", name: "treizième majeure",      short: "13 majeure",       sym: "maj13", steps: [IV["3M"], IV["5J"], IV["7M"], IV_9M, IV_13M], group: "ext" },
-    { id: "m13",   name: "mineur treizième",       short: "Mineur 13",        sym: "m13",   steps: [IV["3m"], IV["5J"], IV["7m"], IV_9M, IV_13M], group: "ext" },
+    // Triades et dérivés
+    C("M",       "majeur",                              "Majeur",          "",        ["3M", "5J"], "triad"),
+    C("m",       "mineur",                              "Mineur",          "m",       ["3m", "5J"], "triad"),
+    C("dim",     "diminué",                             "Diminué",         "°",       ["3m", "5d"], "triad"),
+    C("aug",     "augmenté",                            "Augmenté",        "+",       ["3M", "5A"], "triad"),
+    C("b5",      "majeur quinte diminuée",              "Majeur ♭5",       "(♭5)",    ["3M", "5d"], "triad"),
+    C("5",       "quinte (power chord)",                "Quinte (5)",      "5",       ["5J"], "triad"),
+    // Suspendus
+    C("sus2",    "sus2",                                "Sus2",            "sus2",    ["2M", "5J"], "sus"),
+    C("sus4",    "sus4",                                "Sus4",            "sus4",    ["4J", "5J"], "sus"),
+    C("7sus4",   "septième sus4",                       "7sus4",           "7sus4",   ["4J", "5J", "7m"], "sus"),
+    C("9sus4",   "neuvième sus4",                       "9sus4",           "9sus4",   ["4J", "5J", "7m", "9M"], "sus"),
+    C("13sus4",  "treizième sus4",                      "13sus4",          "13sus4",  ["4J", "5J", "7m", "9M", "13M"], "sus"),
+    // Sixtes et notes ajoutées
+    C("6",       "sixte",                               "Sixte (6)",       "6",       ["3M", "5J", "6M"], "sixth"),
+    C("m6",      "mineur sixte",                        "Mineur 6",        "m6",      ["3m", "5J", "6M"], "sixth"),
+    C("69",      "six-neuf",                            "6/9",             "6/9",     ["3M", "5J", "6M", "9M"], "sixth"),
+    C("m69",     "mineur six-neuf",                     "Mineur 6/9",      "m6/9",    ["3m", "5J", "6M", "9M"], "sixth"),
+    C("add9",    "add9",                                "Add9",            "add9",    ["3M", "5J", "9M"], "sixth"),
+    C("madd9",   "mineur add9",                         "Mineur add9",     "m(add9)", ["3m", "5J", "9M"], "sixth"),
+    C("add11",   "add11",                               "Add11",           "add11",   ["3M", "5J", "11J"], "sixth"),
+    // Septièmes
+    C("7",       "septième de dominante",               "7 de dominante",  "7",       ["3M", "5J", "7m"], "seventh"),
+    C("maj7",    "septième majeure",                    "7 majeure",       "maj7",    ["3M", "5J", "7M"], "seventh"),
+    C("m7",      "mineur septième",                     "Mineur 7",        "m7",      ["3m", "5J", "7m"], "seventh"),
+    C("mMaj7",   "mineur septième majeure",             "Mineur maj7",     "m(maj7)", ["3m", "5J", "7M"], "seventh"),
+    C("m7b5",    "demi-diminué",                        "Demi-diminué",    "m7♭5",    ["3m", "5d", "7m"], "seventh"),
+    C("dim7",    "septième diminuée",                   "7 diminuée",      "°7",      ["3m", "5d", "7d"], "seventh"),
+    C("dimMaj7", "diminué septième majeure",            "Diminué maj7",    "°(maj7)", ["3m", "5d", "7M"], "seventh"),
+    C("7s5",     "septième quinte augmentée",           "7♯5",             "7♯5",     ["3M", "5A", "7m"], "seventh"),
+    C("maj7s5",  "septième majeure quinte augmentée",   "maj7♯5",          "maj7♯5",  ["3M", "5A", "7M"], "seventh"),
+    C("7b5",     "septième quinte diminuée",            "7♭5",             "7♭5",     ["3M", "5d", "7m"], "seventh"),
+    // Neuvièmes
+    C("9",       "neuvième de dominante",               "9 de dominante",  "9",       ["3M", "5J", "7m", "9M"], "ninth"),
+    C("maj9",    "neuvième majeure",                    "9 majeure",       "maj9",    ["3M", "5J", "7M", "9M"], "ninth"),
+    C("m9",      "mineur neuvième",                     "Mineur 9",        "m9",      ["3m", "5J", "7m", "9M"], "ninth"),
+    C("mMaj9",   "mineur neuvième majeure",             "Mineur maj9",     "m(maj9)", ["3m", "5J", "7M", "9M"], "ninth"),
+    C("m7b9",    "mineur septième neuvième mineure",    "m7♭9",            "m7♭9",    ["3m", "5J", "7m", "9m"], "ninth"),
+    // Altérés (dominantes)
+    C("7b9",     "septième neuvième mineure",           "7♭9",             "7♭9",     ["3M", "5J", "7m", "9m"], "alt"),
+    C("7s9",     "septième neuvième augmentée",         "7♯9",             "7♯9",     ["3M", "5J", "7m", "9A"], "alt"),
+    C("7s11",    "septième onzième augmentée",          "7♯11",            "7♯11",    ["3M", "5J", "7m", "11A"], "alt"),
+    C("7b13",    "septième treizième mineure",          "7♭13",            "7♭13",    ["3M", "5J", "7m", "13m"], "alt"),
+    C("9s5",     "neuvième quinte augmentée",           "9♯5",             "9♯5",     ["3M", "5A", "7m", "9M"], "alt"),
+    C("9b5",     "neuvième quinte diminuée",            "9♭5",             "9♭5",     ["3M", "5d", "7m", "9M"], "alt"),
+    C("7s5b9",   "septième ♯5 ♭9",                      "7♯5♭9",           "7♯5♭9",   ["3M", "5A", "7m", "9m"], "alt"),
+    C("7s5s9",   "septième ♯5 ♯9",                      "7♯5♯9",           "7♯5♯9",   ["3M", "5A", "7m", "9A"], "alt"),
+    C("7b5b9",   "septième ♭5 ♭9",                      "7♭5♭9",           "7♭5♭9",   ["3M", "5d", "7m", "9m"], "alt"),
+    C("7b5s9",   "septième ♭5 ♯9",                      "7♭5♯9",           "7♭5♯9",   ["3M", "5d", "7m", "9A"], "alt"),
+    C("maj7s11", "septième majeure onzième augmentée",  "maj7♯11",         "maj7♯11", ["3M", "5J", "7M", "11A"], "alt"),
+    // Onzièmes et treizièmes (13e : sans la 11e, comme on les joue d'habitude)
+    C("11",      "onzième de dominante",                "11 de dominante", "11",      ["3M", "5J", "7m", "9M", "11J"], "ext"),
+    C("m11",     "mineur onzième",                      "Mineur 11",       "m11",     ["3m", "5J", "7m", "9M", "11J"], "ext"),
+    C("maj9s11", "neuvième majeure onzième augmentée",  "maj9♯11",         "maj9♯11", ["3M", "5J", "7M", "9M", "11A"], "ext"),
+    C("13",      "treizième de dominante",              "13 de dominante", "13",      ["3M", "5J", "7m", "9M", "13M"], "ext"),
+    C("maj13",   "treizième majeure",                   "13 majeure",      "maj13",   ["3M", "5J", "7M", "9M", "13M"], "ext"),
+    C("m13",     "mineur treizième",                    "Mineur 13",       "m13",     ["3m", "5J", "7m", "9M", "13M"], "ext"),
+    C("13b9",    "treizième neuvième mineure",          "13♭9",            "13♭9",    ["3M", "5J", "7m", "9m", "13M"], "ext"),
+    C("13s11",   "treizième onzième augmentée",         "13♯11",           "13♯11",   ["3M", "5J", "7m", "9M", "11A", "13M"], "ext"),
   ];
-  CHORDS.forEach(c => { if (!c.group) c.group = "seventh"; c.rel = [0, ...c.steps.map(st => st.semis)]; });
+  CHORDS.forEach(c => { c.rel = [0, ...c.steps.map(st => st.semis)]; });
+  const CH_FAMS = [
+    ["triad", "Triades"], ["sus", "Suspendus"], ["sixth", "Sixtes et notes ajoutées"], ["seventh", "Septièmes"],
+    ["ninth", "Neuvièmes"], ["alt", "Altérés"], ["ext", "Onzièmes et treizièmes"],
+  ];
   // accords ajoutés après coup : activés aussi pour ceux qui avaient déjà des réglages (par version)
-  const NEW_CHORDS = { 2: ["sus2", "sus4", "6"], 3: ["m6", "9", "maj9", "m9"], 4: ["11", "m11", "13", "maj13", "m13"], 5: ["7b9", "7s9"] };
-  const CHV = 5;
+  const NEW_CHORDS = {
+    2: ["sus2", "sus4", "6"], 3: ["m6", "9", "maj9", "m9"], 4: ["11", "m11", "13", "maj13", "m13"], 5: ["7b9", "7s9"],
+    6: ["b5", "5", "7sus4", "9sus4", "13sus4", "69", "m69", "add9", "madd9", "add11", "mMaj7", "dimMaj7", "7s5", "maj7s5", "7b5",
+        "mMaj9", "m7b9", "7s11", "7b13", "9s5", "9b5", "7s5b9", "7s5s9", "7b5b9", "7b5s9", "maj7s11", "maj9s11", "13b9", "13s11"],
+  };
+  const CHV = 6;
+  // pareil pour les intervalles ajoutés
+  const NEW_IVS = { 2: ["2A", "3d", "3A", "6d", "6A", "7d", "8J", "9m", "9M", "9A", "10m", "10M", "11J", "11A", "12J", "13m", "13M"] };
+  const IVV = 2;
   // renversables jusqu'à 5 notes (neuvièmes : jusqu'au 4e renversement) ;
   // les 11e et 13e (6 notes) restent en position fondamentale
   const invertible = ch => ch.rel.length <= 5;
@@ -149,7 +211,7 @@
   }
   // « Do mineur », « Fa♯ demi-diminué »…
   const chordName = (rootName, ch) => `${rootName} ${ch.name}`;
-  const chordSym = (rootName, ch) => rootName + (/^(maj|sus)/.test(ch.sym) ? " " : "") + ch.sym;
+  const chordSym = (rootName, ch) => rootName + (/^(maj|sus|add)/.test(ch.sym) ? " " : "") + ch.sym;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
   /* ------------------------------------------------------------------ *
@@ -171,10 +233,15 @@
     const raw = store.get("settings", {});
     const s = {
       topic: "iv", intervals: IV_IDS.slice(), chords: CH_IDS.slice(), roots: ROOTS.map(r => r.pc),
-      sound: true, auto: false, mode: "note", dir: "up", focus: false, inv: false, confirm: true, names: true, chv: CHV,
+      sound: true, auto: false, mode: "note", dir: "up", focus: false, inv: false, confirm: true, names: true, chv: CHV, ivv: IVV,
     };
     if (!raw || typeof raw !== "object") return s;
-    if (Array.isArray(raw.intervals)) s.intervals = IV_IDS.filter(id => raw.intervals.includes(id));
+    if (Array.isArray(raw.intervals)) {
+      const v = Number.isSafeInteger(raw.ivv) ? raw.ivv : 1;
+      let want = raw.intervals.slice();
+      Object.keys(NEW_IVS).forEach(k => { if (v < +k) want = want.concat(NEW_IVS[k]); });
+      s.intervals = IV_IDS.filter(id => want.includes(id));
+    }
     if (Array.isArray(raw.chords)) {
       const v = Number.isSafeInteger(raw.chv) ? raw.chv : 1;
       let want = raw.chords.slice();
@@ -355,15 +422,16 @@
 
   // Aide-mémoire
   function renderCheat() {
+    const head = t => `<tr class="grp"><td colspan="2">${t}</td></tr>`;
     if (isCh()) {
       els.cheatTitle.textContent = "Formules";
-      els.cheat.innerHTML = "<tbody>" + CHORDS.map(ch =>
-        `<tr><td>${cap(ch.name)}</td><td class="f">${ch.steps.map(s => s.short).join(" · ")}</td></tr>`).join("")
-        + INVS.map(v => `<tr><td>${cap(v.name)}</td><td class="f">${v.hint}</td></tr>`).join("") + "</tbody>";
+      els.cheat.innerHTML = "<tbody>" + CH_FAMS.map(([g, t]) => head(t) + CHORDS.filter(c => c.group === g).map(ch =>
+        `<tr><td>${fmt(cap(ch.name))}</td><td class="f">${ch.steps.map(s => s.short).join(" · ")}</td></tr>`).join("")).join("")
+        + head("Positions") + INVS.map(v => `<tr><td>${cap(v.name)}</td><td class="f">${v.hint}</td></tr>`).join("") + "</tbody>";
     } else {
       els.cheatTitle.textContent = "Demi-tons";
-      els.cheat.innerHTML = "<tbody>" + INTERVALS.map(iv =>
-        `<tr><td>${cap(iv.name)}</td><td>${iv.semis}</td></tr>`).join("") + "</tbody>";
+      els.cheat.innerHTML = "<tbody>" + IV_FAMS.map(([f, t]) => head(t) + INTERVALS.filter(i => i.fam === f).map(iv =>
+        `<tr><td>${cap(iv.name)}</td><td>${iv.semis}</td></tr>`).join("")).join("") + "</tbody>";
     }
   }
 
@@ -381,16 +449,24 @@
     });
     return c;
   }
+  function chipGroup(parent, title, list, key) {
+    const h = document.createElement("p"); h.className = "chip-h"; h.textContent = title;
+    const box = document.createElement("div"); box.className = "chips";
+    list.forEach(it => {
+      // accords : nom court (« maj7♯5 »), le nom complet s'affiche au survol
+      const c = chip(key === "chords" ? it.short : cap(it.name), settings[key].includes(it.id), on => {
+        settings[key] = on ? [...settings[key], it.id] : settings[key].filter(x => x !== it.id);
+        saveSettings();
+      });
+      if (key === "chords") c.title = cap(it.name);
+      box.appendChild(c);
+    });
+    parent.append(h, box);
+  }
   function renderChips() {
     els.chipsIv.innerHTML = ""; els.chipsCh.innerHTML = ""; els.chipsRoots.innerHTML = "";
-    INTERVALS.forEach(iv => els.chipsIv.appendChild(chip(cap(iv.name), settings.intervals.includes(iv.id), on => {
-      settings.intervals = on ? [...settings.intervals, iv.id] : settings.intervals.filter(x => x !== iv.id);
-      saveSettings();
-    })));
-    CHORDS.forEach(ch => els.chipsCh.appendChild(chip(cap(ch.name), settings.chords.includes(ch.id), on => {
-      settings.chords = on ? [...settings.chords, ch.id] : settings.chords.filter(x => x !== ch.id);
-      saveSettings();
-    })));
+    IV_FAMS.forEach(([f, t]) => chipGroup(els.chipsIv, t, INTERVALS.filter(i => i.fam === f), "intervals"));
+    CH_FAMS.forEach(([g, t]) => chipGroup(els.chipsCh, t, CHORDS.filter(c => c.group === g), "chords"));
     ROOTS.forEach(r => els.chipsRoots.appendChild(chip(spell(r.l, r.a), settings.roots.includes(r.pc), on => {
       settings.roots = on ? [...settings.roots, r.pc] : settings.roots.filter(x => x !== r.pc);
       saveSettings();
@@ -404,13 +480,18 @@
   }
   document.querySelectorAll("[data-preset]").forEach(b => b.addEventListener("click", () => {
     const p = b.dataset.preset;
-    settings.intervals = p === "all" ? INTERVALS.map(i => i.id) : p === "asked" ? INTERVALS.filter(i => !i.juste).map(i => i.id) : [];
+    settings.intervals =
+      p === "all" ? IV_IDS.slice()
+      : p === "first" ? FIRST_IVS.slice()
+      : p === "simple" ? INTERVALS.filter(i => i.fam === "simple").map(i => i.id)
+      : p === "compound" ? INTERVALS.filter(i => i.fam === "compound").map(i => i.id)
+      : p === "asked" ? INTERVALS.filter(i => !i.juste).map(i => i.id) : [];
     renderChips(); saveSettings();
   }));
   document.querySelectorAll("[data-chords]").forEach(b => b.addEventListener("click", () => {
     const p = b.dataset.chords;
-    const g = { triads: "triad", sevenths: "seventh", ninths: "ninth", alt: "alt", ext: "ext", other: "other" }[p];
-    settings.chords = p === "all" ? CH_IDS.slice() : CHORDS.filter(c => c.group === g).map(c => c.id);
+    const base = ["M", "m", "dim", "aug", "7", "maj7", "m7", "m7b5", "dim7"];
+    settings.chords = p === "all" ? CH_IDS.slice() : p === "base" ? base.slice() : CHORDS.filter(c => c.group === p).map(c => c.id);
     renderChips(); saveSettings();
   }));
   document.querySelectorAll("[data-roots]").forEach(b => b.addEventListener("click", () => {
@@ -606,6 +687,7 @@
   let sel = { type: null, inv: null };  // choix en cours (nommer / oreille avec renversements)
 
   const deOf = name => /^[AEIOUYÉ]/i.test(name) ? "d’" : "de ";
+  const laOf = name => /^[aeiouyéèêh]/i.test(name) ? "L’" : "La ";
 
   // Intervalle : mélodique puis harmonique. Accord : arpège puis plaqué.
   function playCurrent(delay = 0.05, animate = true) {
@@ -633,7 +715,7 @@
     els.answersIv.className = "answer-grid iv-grid";
     let options;
     if (isCh()) {
-      options = items.map(ch => ({ ch, label: ch.short, sub: settings.mode === "ear" ? ch.steps.map(s => s.short).join(" · ") : "", test: x => x.id === ch.id }));
+      options = items.map(ch => ({ ch, fam: ch.group, label: ch.short, sub: settings.mode === "ear" ? ch.steps.map(s => s.short).join(" · ") : "", test: x => x.id === ch.id }));
     } else if (settings.mode === "ear") {
       // même nombre de demi-tons = même son : un seul bouton
       const bySemis = new Map();
@@ -641,10 +723,28 @@
       options = [...bySemis.entries()].sort((a, b) => a[0] - b[0]).map(([semis, list]) => ({
         label: list.length > 1 ? list.map(i => cap(i.short)).join(" / ") : cap(list[0].name),
         sub: list.length > 1 ? "même son" : `${semis} demi-ton${semis > 1 ? "s" : ""}`,
+        fam: semis > 12 ? "compound" : "simple",
         test: iv => iv.semis === semis,
       }));
     } else {
-      options = items.map(iv => ({ label: cap(iv.name), sub: "", test: x => x.id === iv.id }));
+      options = items.map(iv => ({ fam: iv.fam, label: cap(iv.name), sub: "", test: x => x.id === iv.id }));
+    }
+    const fams = isCh() ? CH_FAMS : IV_FAMS;
+    // beaucoup de choix : on les range par familles, avec un titre
+    const grouped = options.length > 10 && new Set(options.map(o => o.fam)).size > 1;
+    function fill(parent, onClick) {
+      if (!grouped) return options.map(o => makeBtn(o, onClick, parent));
+      parent.className = "answer-stack";
+      const out = [];
+      fams.forEach(([f, t]) => {
+        const list = options.filter(o => o.fam === f);
+        if (!list.length) return;
+        const h = document.createElement("p"); h.className = "opt-h sub"; h.textContent = t;
+        const g = document.createElement("div"); g.className = "answer-grid iv-grid";
+        parent.append(h, g);
+        list.forEach(o => out.push(makeBtn(o, onClick, g)));
+      });
+      return out;
     }
     invOptBtns = [];
     if (isCh() && settings.inv) {
@@ -652,17 +752,19 @@
       els.answersIv.className = "answer-stack";
       const h1 = document.createElement("p"); h1.className = "opt-h"; h1.textContent = "Accord";
       const g1 = document.createElement("div"); g1.className = "answer-grid iv-grid";
+      const g1box = document.createElement("div");
       const h2 = document.createElement("p"); h2.className = "opt-h"; h2.textContent = "Position";
       const g2 = document.createElement("div"); g2.className = "answer-grid inv-grid";
-      els.answersIv.append(h1, g1, h2, g2);
-      optBtns = options.map(o => makeBtn(o, pickType, g1));
+      els.answersIv.append(h1, g1box, h2, g2);
+      if (grouped) optBtns = fill(g1box, pickType);
+      else { g1box.appendChild(g1); optBtns = options.map(o => makeBtn(o, pickType, g1)); }
       const inv = items.filter(invertible);
       const max = inv.length ? Math.max(...inv.map(ch => ch.rel.length)) : 1;
       invOptBtns = INVS.slice(0, max).map((v, i) => makeBtn({ label: v.short, sub: v.hint, inv: i }, pickInv, g2));
       updateCheck();
       return;
     }
-    optBtns = options.map(o => makeBtn(o, answerOption, els.answersIv));
+    optBtns = fill(els.answersIv, answerOption);
   }
   function pickType(o, b) {
     if (answered) return;
@@ -690,11 +792,16 @@
     if (!items.length || !roots.length) {
       return noQuestion(isCh() ? "Aucun accord ou aucune note choisis. Voir les réglages plus bas." : "Aucun intervalle ou aucune note choisis. Voir les réglages plus bas.");
     }
-    let root, item, tries = 0;
+    // quelques intervalles rares ne s'écrivent pas sur certaines notes (il faudrait un triple bémol) : on les évite
+    const writable = (r, it, d) => isCh() || !/undefined/.test(spellInterval(r, it, d).name);
+    let root, item, dir = 1, tries = 0;
     do {
       root = roots[Math.floor(Math.random() * roots.length)];
       item = settings.focus ? pickWeighted(items) : items[Math.floor(Math.random() * items.length)];
-    } while (current && tries++ < 20 && (items.length * roots.length > 1) && current.root === root && current.item === item);
+      dir = settings.dir === "down" ? -1 : settings.dir === "both" ? (Math.random() < 0.5 ? 1 : -1) : 1;
+    } while (tries++ < 40 && (!writable(root, item, dir)
+      || (current && (items.length * roots.length > 1) && current.root === root && current.item === item)));
+    if (!writable(root, item, dir)) return noQuestion("Ces intervalles ne s’écrivent pas sur ces notes de départ. Ajoute d’autres notes dans les réglages.");
 
     const rootName = spell(root.l, root.a);
     if (isCh()) {
@@ -720,7 +827,6 @@
       const sym = chordSym(rootName, item) + (inv ? `/${bass.name}` : "");
       current = { root, item, rootName, rootMidi: notes[0].midi, notes, voiced, inv, bass, title, sym };
     } else {
-      const dir = settings.dir === "down" ? -1 : settings.dir === "both" ? (Math.random() < 0.5 ? 1 : -1) : 1;
       const target = spellInterval(root, item, dir);
       // montant : départ dans l'octave de Do4 ; descendant : une octave au-dessus
       const rootMidi = BASE + root.pc + (dir < 0 ? 12 : 0);
@@ -781,9 +887,8 @@
       return;
     }
 
-    const { dir } = current;
     if (m === "note") {
-      els.question.innerHTML = `La <span class="int">${current.ivName}</span> ${deOf(rootName)}<span class="nt">${fmt(rootName)}</span> ?`;
+      els.question.innerHTML = `${laOf(current.ivName)}<span class="int">${current.ivName}</span> ${deOf(rootName)}<span class="nt">${fmt(rootName)}</span> ?`;
       frame(dir > 0 ? rootMidi : rootMidi - 11, dir > 0 ? rootMidi + 11 : rootMidi);
       mark(rootMidi, "root", rootName);
       updateCheck();
@@ -1023,17 +1128,19 @@
   // Modes « nommer » et « à l'oreille » sans deuxième question
   function answerOption(opt, btn) {
     if (!current || answered) return;
-    const ok = opt.test(current.item);
+    const alt = isCh() && !opt.test(current.item) && sameSound(opt.ch, current.inv, shape(current.item, current.root.pc, current.inv));
+    const ok = opt.test(current.item) || alt;
     score(ok);
     optBtns.forEach(b => {
       b.disabled = true;
-      if (b._opt.test(current.item)) b.classList.add("correct");
+      if (b._opt.test(current.item) || (alt && b === btn)) b.classList.add("correct");
     });
     if (!ok) btn.classList.add("incorrect");
     revealPiano();
     let sentence;
     if (isCh()) {
       sentence = `${current.notes.map(n => fmt(n.name)).join(", ")} : <b>${fmt(current.title)}</b> <span class="soft">(${fmt(current.sym)})</span>.`;
+      if (alt) sentence += ` <span class="soft">Ta lecture aussi est juste : mêmes notes, même basse.</span>`;
     } else {
       const { item, rootName, target } = current;
       sentence = `${fmt(rootName)} à ${fmt(target.name)} : <b>${current.ivName}</b>.`;

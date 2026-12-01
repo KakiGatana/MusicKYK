@@ -11,8 +11,10 @@ Trois modes :
 
 Chaque mode se joue en montant, en descendant ou les deux.
 
-Intervalles : secondes, tierces, sixtes et septièmes majeures et mineures ;
-quartes et quintes diminuées, justes et augmentées. Les 12 notes peuvent servir de départ,
+Intervalles (31) : tous les intervalles simples jusqu'à l'octave, y compris les rares
+(seconde augmentée, tierce diminuée, sixte augmentée, septième diminuée…), et les intervalles
+redoublés jusqu'à la treizième (neuvièmes, dixièmes, onzièmes, douzième, treizièmes).
+Les 12 notes peuvent servir de départ,
 et la réponse est toujours orthographiée correctement (quarte augmentée de Do = Fa♯,
 quinte diminuée de Do = Sol♭).
 
@@ -24,19 +26,27 @@ Même principe, avec trois modes :
 2. **Nommer l'accord** : Do, Mi♭, Sol : quel accord ?
 3. **À l'oreille** : l'accord est joué en arpège puis plaqué.
 
-Avec l'option **Renversements**, l'accord peut être en position fondamentale, au 1er, 2e
-ou 3e renversement (septièmes). Pour construire, on commence par la basse ; pour nommer ou
+Avec l'option **Renversements**, l'accord peut être en position fondamentale ou renversé
+(jusqu'au 4e renversement pour les accords de 5 notes). Pour construire, on commence par la basse ; pour nommer ou
 reconnaître à l'oreille, on donne l'accord et sa position.
 
-Triades : majeur, mineur, diminué, augmenté. Septièmes : de dominante, majeure,
-mineur septième, demi-diminué, septième diminuée. Neuvièmes : de dominante, majeure,
-mineur (renversables jusqu'au 4e renversement, la neuvième à la basse). Altérés : 7♭9, 7♯9 (renversables). Onzièmes : 11, m11. Treizièmes : 13, maj13, m13 (sans la 11e,
-comme on les joue d'habitude) ; 11e et 13e restent en position fondamentale.
-Autres : sus2, sus4, sixte (6), mineur sixte (m6).
+52 accords, en 7 familles :
+
+- **Triades** : majeur, mineur, diminué, augmenté, majeur ♭5, quinte (power chord)
+- **Suspendus** : sus2, sus4, 7sus4, 9sus4, 13sus4
+- **Sixtes et notes ajoutées** : 6, m6, 6/9, m6/9, add9, m(add9), add11
+- **Septièmes** : 7, maj7, m7, m(maj7), m7♭5, °7, °(maj7), 7♯5, maj7♯5, 7♭5
+- **Neuvièmes** : 9, maj9, m9, m(maj9), m7♭9
+- **Altérés** : 7♭9, 7♯9, 7♯11, 7♭13, 9♯5, 9♭5, 7♯5♭9, 7♯5♯9, 7♭5♭9, 7♭5♯9, maj7♯11
+- **Onzièmes et treizièmes** : 11, m11, maj9♯11, 13, maj13, m13, 13♭9, 13♯11
+  (les 13e sans la 11e, comme on les joue d'habitude)
+
+Jusqu'à 5 notes, les accords se renversent (jusqu'au 4e renversement) ; au-delà, ils restent
+en position fondamentale. Les notes sont toujours orthographiées correctement
+(Si♭°7 = Si♭, Ré♭, Fa♭, La♭♭ ; Fa♯7♯9 = …, Sol♯♯).
 Quand deux lectures donnent exactement les mêmes notes avec la même basse
 (Do6 = Lam7 au 1er renversement, Do sus2 au 1er renversement = Sol sus4 au 2e),
-les deux réponses sont acceptées. Les notes sont orthographiées
-correctement (Si♭°7 = Si♭, Ré♭, Fa♭, La♭♭).
+les deux réponses sont acceptées.
 
 ## Clavier
 
